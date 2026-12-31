@@ -1,0 +1,18 @@
+{
+  "name": "Wash & Print Portal",
+  "short_name": "Wash & Print",
+  "description": "Wash & Print Status Portal v2.0.0",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#037053",
+  "background_color": "#eef2f6",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23037053'/%3E%3Cpath d='M45 14l-7-3a7 7 0 0 1-12 0l-7 3a3 3 0 0 0-2 4l1 6a2 2 0 0 0 2 1h3v19a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3V25h3a2 2 0 0 0 2-1l1-6a3 3 0 0 0-2-4z' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
