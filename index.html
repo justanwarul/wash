@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Wash &amp; Print" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Wash &amp; Print Portal</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
@@ -5733,6 +5734,9 @@ table.wp-table tbody tr {
   document.addEventListener('DOMContentLoaded', () => {
     const verEl = document.getElementById('wp-app-version');
     if (verEl) verEl.textContent = WP_SYSTEM_VERSION;
+    if ('serviceWorker' in navigator && typeof google === 'undefined') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
     wpRestoreSession();
     wpCheckFridayBanner();
     wpUpdateGreeting();
