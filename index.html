@@ -9,7 +9,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Wash &amp; Print" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="shortcut icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
   <title>Wash &amp; Print Portal</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
@@ -34,13 +37,51 @@
     --row-hover: #e2f2ed;
   }
   .wp-install-banner {
-    display: none; align-items: center; justify-content: space-between; gap: 12px;
-    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 9px;
-    padding: 9px 12px; margin: 0 0 12px; color: #1e3a8a;
+    display: none; position: fixed; z-index: 3000; left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    align-items: center; justify-content: space-between; gap: 12px;
+    width: min(440px, calc(100vw - 24px)); padding: 10px 12px;
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 12px;
+    color: #1e293b; box-shadow: 0 10px 30px rgba(15, 23, 42, .2);
   }
-  .wp-install-tip { font-size: 11.5px; color: #475569; }
+  .wp-install-copy { flex: 1; min-width: 0; }
+  .wp-install-banner strong { display: block; font-size: 13px; }
+  .wp-install-tip { font-size: 11.5px; color: #64748b; }
+  .wp-install-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .wp-install-button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .wp-install-close {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px;
+    background: transparent; color: #64748b; font-size: 20px; cursor: pointer;
+  }
+  .wp-install-close:hover { background: #f1f5f9; color: #1e293b; }
   .wp-permission-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:7px; grid-column:1/-1; }
   .wp-permission-option { display:flex; align-items:center; gap:7px; padding:7px 9px; background:#fff; border:1px solid #d5dde5; border-radius:7px; font-size:12px; }
+  .wp-user-editor-card { background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:10px; }
+  .wp-user-fields-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:10px; }
+  .wp-user-editor-card fieldset { margin:0; padding:10px; border:1px solid #d5dde5; border-radius:8px; min-width:0; }
+  .wp-user-editor-card .wp-permission-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .wp-user-editor-actions { display:flex; justify-content:flex-end; margin-top:10px; }
+  #wp-modal-users .wp-modal { max-width:980px; }
+  #wp-users-list .wp-table-card { overflow-x:visible; }
+  #wp-users-list table.wp-table { width:100%; min-width:0; table-layout:fixed; }
+  #wp-users-list th:nth-child(1) { width:24%; }
+  #wp-users-list th:nth-child(2) { width:14%; }
+  #wp-users-list th:nth-child(3), #wp-users-list th:nth-child(4) { width:12%; }
+  #wp-users-list th:nth-child(5) { width:38%; }
+  #wp-users-list td { overflow-wrap:anywhere; }
+  #wp-users-list td:last-child { white-space:normal !important; }
+  #wp-users-list td:last-child .wp-btn { padding:5px 7px; margin:2px; font-size:10.5px; }
+  .wp-line-group-clickable { cursor:pointer; }
+  .wp-line-group-clickable:hover td { background:#dbeafe !important; }
+  .wp-line-summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; margin:10px 0 14px; }
+  .wp-line-summary-stat { padding:9px 10px; border:1px solid #dbe3ec; border-radius:8px; background:#f8fafc; }
+  .wp-line-summary-stat span { display:block; font-size:10.5px; color:#64748b; font-weight:700; text-transform:uppercase; }
+  .wp-line-summary-stat strong { display:block; margin-top:3px; font-size:16px; color:#1e293b; }
+  .wp-location-status-table { min-width:950px; }
+  .wp-alert-date-filter { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 10px; margin:0 0 10px; background:#f8fafc; border:1px solid #dbe3ec; border-radius:8px; }
+  .wp-alert-date-filter label { font-size:11.5px; font-weight:800; color:#334155; text-transform:uppercase; }
+  .wp-alert-date-filter .wp-input { width:auto; min-width:145px; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -311,7 +352,7 @@
     z-index: 10000; align-items: center; justify-content: center; padding: 10px;
     backdrop-filter: blur(2.5px);
   }
-  #wp-modal-detail, #wp-modal-daily, #wp-modal-users, #wp-modal-audit { z-index: 10010; }
+  #wp-modal-detail, #wp-modal-daily, #wp-modal-users, #wp-modal-audit, #wp-modal-line-summary { z-index: 10010; }
   #wp-modal-entry { z-index: 10030; }
   #wp-modal-notif { z-index: 10040; }
   #wp-modal-share, #wp-modal-login { z-index: 10045; }
@@ -931,14 +972,33 @@ html.wp-modal-open, body.wp-modal-open {
   .wp-table-card { -webkit-overflow-scrolling: touch; border-radius: 8px; }
   table.wp-table th, table.wp-table td { padding: 6px 5px; font-size: 11px; }
   .wp-acct-dropdown { right: 0; left: auto; max-width: calc(100vw - 20px); }
+  .wp-user-fields-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wp-user-editor-card .wp-permission-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #wp-users-list th:nth-child(1) { width:23%; }
+  #wp-users-list th:nth-child(2) { width:15%; }
+  #wp-users-list th:nth-child(3), #wp-users-list th:nth-child(4) { width:13%; }
+  #wp-users-list th:nth-child(5) { width:36%; }
 }
 @media (max-width: 480px) {
+  .wp-install-banner { gap: 8px; padding: 9px 10px; }
+  .wp-install-banner strong { font-size: 12px; }
+  .wp-install-tip { font-size: 10.5px; }
+  .wp-install-button { padding: 6px 9px; font-size: 11px; }
   .wp-toolbar, .wp-toolbar-buyer, .wp-detail-filters { grid-template-columns: 1fr !important; }
   .wp-grid { grid-template-columns: 1fr !important; }
   .wp-nav-btn { font-size: 10.8px; padding: 6px 5px; gap: 4px; }
   .wp-nav-btn svg { width: 12px; height: 12px; }
   .wp-actions .wp-btn { padding: 5px 8px; font-size: 11px; }
   .wp-fab-entry { right: 12px; bottom: 12px; padding: 10px 15px; font-size: 12px; }
+  .wp-user-fields-row, .wp-user-editor-card .wp-permission-grid { grid-template-columns:1fr; }
+  #wp-modal-users .wp-modal { padding:10px; }
+  #wp-users-list th:nth-child(1) { width:22%; }
+  #wp-users-list th:nth-child(2) { width:15%; }
+  #wp-users-list th:nth-child(3) { width:15%; }
+  #wp-users-list th:nth-child(4) { width:14%; }
+  #wp-users-list th:nth-child(5) { width:34%; }
+  .wp-alert-date-filter { align-items:flex-start; }
+  .wp-alert-date-filter .wp-sub { flex-basis:100%; }
 }
 
 /* Smart Alerts Count Pills */
@@ -1000,7 +1060,7 @@ html.wp-modal-open, body.wp-modal-open {
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 9500;
+  z-index: 10000;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1021,6 +1081,7 @@ html.wp-modal-open, body.wp-modal-open {
   box-shadow: 0 14px 30px rgba(3, 112, 83, 0.48);
 }
 .wp-fab-entry:active { transform: translateY(0) scale(0.97); }
+.wp-fab-entry:focus-visible { outline:3px solid #bfdbfe; outline-offset:3px; }
 @media (max-width: 768px) {
   .wp-fab-entry {
     right: 14px;
@@ -1170,10 +1231,6 @@ table.wp-table tbody tr {
       <div class="wp-brand-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
       </div>
-      <div class="wp-install-banner" id="wp-install-banner" role="status">
-        <div><strong>অ্যাপস ইনস্টল করুন</strong><div class="wp-install-tip" id="wp-install-tip">Install the app for quick, full-screen access.</div></div>
-        <button class="wp-btn wp-btn-primary wp-btn-sm" id="wp-install-button" type="button" onclick="wpInstallApp()">অ্যাপস ইনস্টল করুন</button>
-      </div>
       <div>
         <div class="wp-title">Wash &amp; Print Portal</div>
         <div class="wp-subtitle">
@@ -1183,10 +1240,6 @@ table.wp-table tbody tr {
           <span class="wp-live-pill" id="wp-live-pill" title="Auto-syncing live updates"><span class="wp-live-dot"></span>Live</span>
           <span class="wp-ver-pill" id="wp-app-version" title="System Version">v2.0.0</span>
           <span id="wp-bg-status" style="display:none;">Syncing...</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px; padding:10px 0;">
-          <label for="wp-alert-date" style="font-weight:700;">Production Date</label>
-          <input type="date" id="wp-alert-date" class="wp-input" style="width:auto;" onchange="wpRenderDateEntryStatus_()" />
         </div>
       </div>
     </div>
@@ -1202,10 +1255,6 @@ table.wp-table tbody tr {
       <button class="wp-btn wp-btn-white wp-btn-sm" onclick="wpRefresh(true)">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         Refresh
-      </button>
-      <button class="wp-btn wp-btn-white wp-btn-sm" id="wp-btn-entry" style="display:none;" onclick="wpOpenEntry()">
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Entry
       </button>
       <div class="wp-acct-wrap" id="wp-acct-wrap" style="display:none;">
         <button type="button" class="wp-acct-btn" onclick="wpToggleAcctMenu(event)" title="Account Menu">
@@ -1242,6 +1291,19 @@ table.wp-table tbody tr {
       </button>
     </div>
   </div>
+  <div class="wp-install-banner" id="wp-install-banner" role="status" aria-live="polite">
+    <div class="wp-install-copy">
+      <strong>Install Wash &amp; Print App</strong>
+      <div class="wp-install-tip" id="wp-install-tip">Install for quick, full-screen access.</div>
+    </div>
+    <div class="wp-install-actions">
+      <button class="wp-btn wp-btn-primary wp-btn-sm wp-install-button" id="wp-install-button" type="button" onclick="wpInstallApp()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+        Install App
+      </button>
+      <button class="wp-install-close" type="button" aria-label="Dismiss install prompt" onclick="wpDismissInstallBanner_()">×</button>
+    </div>
+  </div>
 
   <!-- Friday Weekly Off Notice -->
   <div id="wp-friday-banner">
@@ -1262,6 +1324,10 @@ table.wp-table tbody tr {
       <button class="wp-nav-btn" id="tab-lines" onclick="wpSwitchTab('lines')">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
         Line Status
+      </button>
+      <button class="wp-nav-btn" id="tab-locations" onclick="wpSwitchTab('locations')">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        Wash Location Status
       </button>
     </div>
     <div class="wp-export-bar">
@@ -1412,6 +1478,28 @@ table.wp-table tbody tr {
       </div>
     </div>
 
+    <!-- Wash Location Status View -->
+    <div id="view-locations" style="display:none;">
+      <div class="wp-table-card">
+        <table class="wp-table wp-grouped-table wp-location-status-table">
+          <thead>
+            <tr>
+              <th>Wash Location</th>
+              <th>Buyer / Internal Ref / Style / Color</th>
+              <th>Order Qty</th>
+              <th>Sewing Output</th>
+              <th>Wash Send</th>
+              <th>Wash Receive</th>
+              <th>Wash Balance</th>
+              <th>Pending to Wash</th>
+              <th>Floor Balance</th>
+            </tr>
+          </thead>
+          <tbody id="wp-location-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="wp-bottom-gap"></div>
   </div>
 
@@ -1468,7 +1556,26 @@ table.wp-table tbody tr {
       <button type="button" class="wp-tab" data-atab="short" onclick="wpSwitchAlertTab('short')">High Short <span id="ac-short" class="wp-ac-pill">0</span></button>
       <button type="button" class="wp-tab" data-atab="stale" onclick="wpSwitchAlertTab('stale')">No Qty / Stale <span id="ac-stale" class="wp-ac-pill">0</span></button>
     </div>
+    <div class="wp-alert-date-filter">
+      <label for="wp-alert-date">Production Date</label>
+      <input type="date" id="wp-alert-date" class="wp-input" onchange="wpRenderDateEntryStatus_()" />
+      <span class="wp-sub">Friday is the weekly off-day and is skipped by default.</span>
+    </div>
     <div id="wp-notif-list" style="max-height:58vh; overflow-y:auto;">Checking alerts...</div>
+  </div>
+</div>
+
+<!-- Line Status Summary Modal -->
+<div class="wp-modal-bg" id="wp-modal-line-summary">
+  <div class="wp-modal" style="max-width:980px;">
+    <div class="wp-modal-head">
+      <div>
+        <div class="wp-modal-title" id="wp-line-summary-title">Line Summary</div>
+        <div class="wp-sub" id="wp-line-summary-sub"></div>
+      </div>
+      <button class="wp-btn wp-btn-light wp-btn-sm" type="button" onclick="wpCloseModal('wp-modal-line-summary')">Close</button>
+    </div>
+    <div id="wp-line-summary-content"></div>
   </div>
 </div>
 
@@ -1905,22 +2012,21 @@ table.wp-table tbody tr {
       <div class="wp-modal-title">Users &amp; PIN Management</div>
       <button class="wp-btn wp-btn-light wp-btn-sm" onclick="wpCloseModal('wp-modal-users')">Close</button>
     </div>
-    <div class="wp-grid" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:10px;">
-      <div class="wp-field"><label>Full Name <span class="wp-req">*</span></label><input type="text" id="u-name" class="wp-input wp-upper" placeholder="USER NAME" oninput="wpHandleUpper(this)" /></div>
-      <div class="wp-field"><label>PIN (min 4 digits) <span class="wp-req">*</span></label><input type="text" id="u-pin" class="wp-input" placeholder="e.g. 5678" /></div>
-      <div class="wp-field">
-        <label>Role <span class="wp-req">*</span></label>
-        <select id="u-role" class="wp-select" onchange="wpSetPermissionDefaults_(this.value)">
-          <option value="USER">USER</option>
-          <option value="ADMIN" id="opt-role-admin">ADMIN</option>
-          <option value="SUB_OWNER" id="opt-role-sub-owner">SUB-OWNER</option>
-        </select>
-      </div>
-      <div class="wp-field" style="display:flex; align-items:flex-end;">
-        <button class="wp-btn wp-btn-primary" id="wp-user-save" style="width:100%;" onclick="wpAddUser()">Add User</button>
+    <div class="wp-user-editor-card">
+      <div class="wp-user-fields-row">
+        <div class="wp-field"><label>Full Name <span class="wp-req">*</span></label><input type="text" id="u-name" class="wp-input wp-upper" placeholder="USER NAME" oninput="wpHandleUpper(this)" /></div>
+        <div class="wp-field"><label>PIN (min 4 digits) <span class="wp-req">*</span></label><input type="text" id="u-pin" class="wp-input" placeholder="e.g. 5678" /></div>
+        <div class="wp-field">
+          <label>Role <span class="wp-req">*</span></label>
+          <select id="u-role" class="wp-select" onchange="wpSetPermissionDefaults_(this.value)">
+            <option value="USER">USER</option>
+            <option value="ADMIN" id="opt-role-admin">ADMIN</option>
+            <option value="SUB_OWNER" id="opt-role-sub-owner">SUB-OWNER</option>
+          </select>
+        </div>
       </div>
       <input type="hidden" id="u-edit-id" value="" />
-      <fieldset id="wp-user-permissions" style="margin:0 0 10px; padding:10px; border:1px solid #d5dde5; border-radius:8px;">
+      <fieldset id="wp-user-permissions">
         <legend style="font-weight:700; color:#334155;">Permissions</legend>
         <div class="wp-permission-grid">
           <label class="wp-permission-option"><input type="checkbox" id="u-perm-add" checked /> Can Add Entry</label>
@@ -1930,6 +2036,10 @@ table.wp-table tbody tr {
           <label class="wp-permission-option"><input type="checkbox" id="u-perm-export" checked /> Can Export Excel / Share Reports</label>
           <label class="wp-permission-option"><input type="checkbox" id="u-perm-alerts" checked /> Can View / Manage Alerts</label>
           <label class="wp-permission-option" id="u-perm-manage-wrap"><input type="checkbox" id="u-perm-manage" /> Can Manage Users</label>
+        </div>
+        <div class="wp-user-editor-actions">
+          <button class="wp-btn wp-btn-light" id="wp-user-cancel" type="button" style="display:none;" onclick="wpCancelUserEdit_()">Cancel</button>
+          <button class="wp-btn wp-btn-primary" id="wp-user-save" type="button" onclick="wpAddUser()">Add User</button>
         </div>
       </fieldset>
     </div>
@@ -2552,6 +2662,9 @@ table.wp-table tbody tr {
   function wpOpenNotifModal() {
     if (!wpState.user) return wpToast('Please login first to view alerts.');
     if (!wpHasPermission_('viewAlerts')) return wpToast('You do not have permission to view alerts.');
+    const dateInput = document.getElementById('wp-alert-date');
+    if (dateInput && !dateInput.value) dateInput.value = wpLatestWorkingDate_();
+    wpRenderDateEntryStatus_();
     wpComputeSmartAlerts_();
     const firstWithCount = ['negative', 'over', 'short', 'missing', 'stale'].find(k => (wpState.smartAlerts[k] || []).length > 0) || 'missing';
     wpSwitchAlertTab(firstWithCount);
@@ -2820,7 +2933,6 @@ table.wp-table tbody tr {
     const show = (id, cond) => { const el = document.getElementById(id); if (el) el.style.display = cond ? 'inline-flex' : 'none'; };
 
     show('wp-btn-login', !logged);
-    show('wp-btn-entry', logged && wpHasPermission_('addEntry'));
     show('wp-fab-entry', logged && wpHasPermission_('addEntry'));
     show('wp-btn-notif', logged && wpHasPermission_('viewAlerts'));
     show('wp-btn-export', logged && wpHasPermission_('exportShare'));
@@ -3119,8 +3231,8 @@ table.wp-table tbody tr {
     setReq('req-fin-ch', isOn('fin') && fS > 0 && !pDir);
     const sumFin = document.getElementById('sum-fin');
     if (sumFin) {
-      sumFinishingclassList.toggle('on', isOn('fin') || pDir);
-      sumFinishingtextContent = pDir
+      sumFin.classList.toggle('on', isOn('fin') || pDir);
+      sumFin.textContent = pDir
         ? `Direct: ${wpFmt(fS)} (from Print)`
         : (isOn('fin') ? `Send: ${wpFmt(fS)}` : 'OFF');
     }
@@ -3582,9 +3694,11 @@ table.wp-table tbody tr {
     document.getElementById('tab-styles').classList.toggle('active', tab === 'styles');
     document.getElementById('tab-buyers').classList.toggle('active', tab === 'buyers');
     document.getElementById('tab-lines').classList.toggle('active', tab === 'lines');
+    document.getElementById('tab-locations').classList.toggle('active', tab === 'locations');
     document.getElementById('view-styles').style.display = tab === 'styles' ? 'block' : 'none';
     document.getElementById('view-buyers').style.display = tab === 'buyers' ? 'block' : 'none';
     document.getElementById('view-lines').style.display = tab === 'lines' ? 'block' : 'none';
+    document.getElementById('view-locations').style.display = tab === 'locations' ? 'block' : 'none';
 
     const activeEl = document.getElementById('view-' + tab);
     if (activeEl) {
@@ -3600,6 +3714,9 @@ table.wp-table tbody tr {
     } else if (tab === 'lines') {
       heading.textContent = 'Line-wise Status Report';
       wpRenderLineStatus();
+    } else if (tab === 'locations') {
+      heading.textContent = 'Wash Location Status';
+      wpRenderWashLocationStatus();
     } else {
       heading.textContent = 'Wash & Print Styles Status';
       wpRender();
@@ -3934,6 +4051,7 @@ table.wp-table tbody tr {
     if (!rows.length) {
       tbody.innerHTML = '<tr><td colspan="9" style="padding:24px; color:#64748b; font-weight:700;">No matching styles found.</td></tr>';
       cards.innerHTML = '<div class="wp-card" style="text-align:center; color:#64748b; font-weight:700;">No matching styles found.</div>';
+      if (wpState.activeTab === 'locations') wpRenderWashLocationStatus();
       return;
     }
 
@@ -3995,6 +4113,7 @@ table.wp-table tbody tr {
         </div>
       `;
     }).join('');
+    if (wpState.activeTab === 'locations') wpRenderWashLocationStatus();
   }
 
   /* =====================================================
@@ -4198,7 +4317,7 @@ table.wp-table tbody tr {
         html += `<tr class="wp-group-spacer-row"><td colspan="9"></td></tr>`;
       }
       html += `
-        <tr class="wp-group-header-row">
+        <tr class="wp-group-header-row wp-line-group-clickable" onclick="wpOpenLineSummary('${encodeURIComponent(lineLabel)}')" title="View this line summary">
           <td colspan="9">
             <div class="wp-group-header-inner">
               <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px; margin-right:5px;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>${wpEsc(groupHeading)}</span>
@@ -4300,6 +4419,108 @@ table.wp-table tbody tr {
     tbody.innerHTML = html;
     document.getElementById('wp-cap-meta').textContent =
       `Line Status • ${sortedLines.length} active line(s) • ${grand.count} item(s) • Status: ${fStatus || 'ALL'} • Updated: ${wpState.lastUpdatedText || '--'}`;
+  }
+
+  function wpRenderWashLocationStatus() {
+    const tbody = document.getElementById('wp-location-tbody');
+    if (!tbody) return;
+    const rows = wpState.lastFiltered || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="padding:22px; color:#64748b; font-weight:700;">No matching wash location data found.</td></tr>';
+      document.getElementById('wp-cap-meta').textContent = 'Wash Location Status • 0 locations • Updated: ' + (wpState.lastUpdatedText || '--');
+      return;
+    }
+
+    const groups = new Map();
+    rows.forEach(row => {
+      const location = wpUpper(row.washLocation || 'LKL') || 'LKL';
+      if (!groups.has(location)) groups.set(location, []);
+      groups.get(location).push(row);
+    });
+    const locations = [...groups.keys()].sort((a, b) => a === 'LKL' ? (b === 'LKL' ? 0 : -1) : b === 'LKL' ? 1 : wpNaturalCompare(a, b));
+    const grand = wpCreateAgg_();
+    let html = '';
+
+    locations.forEach((location, index) => {
+      const locationRows = groups.get(location).slice().sort((a, b) =>
+        wpNormBuyerLabel(a.buyer).localeCompare(wpNormBuyerLabel(b.buyer)) ||
+        wpNaturalCompare(a.internalRef || '', b.internalRef || '') ||
+        wpNaturalCompare(a.style || '', b.style || '') ||
+        wpNaturalCompare(a.color || '', b.color || '')
+      );
+      const sub = wpCreateAgg_();
+      if (index) html += '<tr class="wp-group-spacer-row"><td colspan="9"></td></tr>';
+      html += `<tr class="wp-group-header-row"><td colspan="9"><div class="wp-group-header-inner"><span>${wpEsc(location)}</span><span class="wp-group-count">${locationRows.length} style${locationRows.length === 1 ? '' : 's'}</span></div></td></tr>`;
+
+      locationRows.forEach(row => {
+        const m = wpCalcRowMetrics_(row);
+        wpAddToAgg_(sub, m);
+        wpAddToAgg_(grand, m);
+        const key = encodeURIComponent(wpStyleKey_(row.buyer, row.internalRef, row.style, row.color));
+        html += `<tr onclick="wpOpenDetailByKey('${key}')">
+          <td>${wpEsc(location)}</td>
+          <td><strong>${wpEsc(wpNormBuyerLabel(row.buyer))}</strong> — ${wpEsc(row.style)}<span class="wp-sub">${wpEsc(row.internalRef)} • ${wpEsc(row.color)}</span></td>
+          <td>${wpFmt(m.orderQty)}</td><td>${wpFmt(m.sOut)}</td><td>${wpFmt(m.wSend)}</td><td>${wpFmt(m.wRcv)}</td>
+          <td>${wpFmtBal_(m.wBal)}</td><td>${wpFmtBal_(m.sOut - m.wSend)}</td><td>${wpFmtBal_(m.floorBal)}</td>
+        </tr>`;
+      });
+
+      html += `<tr class="wp-subtotal-row">
+        <td>${wpEsc(location)} TOTAL</td><td>${sub.count} style(s)</td><td>${wpFmt(sub.orderQty)}</td><td>${wpFmt(sub.sOut)}</td>
+        <td>${wpFmt(sub.wSend)}</td><td>${wpFmt(sub.wRcv)}</td><td>${wpFmtBal_(sub.wBal)}</td>
+        <td>${wpFmtBal_(sub.sOut - sub.wSend)}</td><td>${wpFmtBal_(sub.floorBal)}</td>
+      </tr>`;
+    });
+
+    html += `<tr class="wp-grand-row">
+      <td>GRAND TOTAL</td><td>${grand.count} style(s)</td><td>${wpFmt(grand.orderQty)}</td><td>${wpFmt(grand.sOut)}</td>
+      <td>${wpFmt(grand.wSend)}</td><td>${wpFmt(grand.wRcv)}</td><td>${wpFmtBal_(grand.wBal, true)}</td>
+      <td>${wpFmtBal_(grand.sOut - grand.wSend, true)}</td><td>${wpFmtBal_(grand.floorBal, true)}</td>
+    </tr>`;
+    tbody.innerHTML = html;
+    document.getElementById('wp-cap-meta').textContent =
+      `Wash Location Status • ${locations.length} location(s) • ${grand.count} style(s) • Updated: ${wpState.lastUpdatedText || '--'}`;
+  }
+
+  function wpOpenLineSummary(encodedLine) {
+    const line = decodeURIComponent(String(encodedLine || ''));
+    const rows = wpFilterLineDetailRows_().filter(row => wpNormLine(row.lineNo) === line);
+    const title = document.getElementById('wp-line-summary-title');
+    const subtitle = document.getElementById('wp-line-summary-sub');
+    const content = document.getElementById('wp-line-summary-content');
+    if (!content) return;
+    const aggregate = wpCreateAgg_();
+    rows.forEach(row => wpAddToAgg_(aggregate, wpCalcRowMetrics_(row)));
+    if (title) title.textContent = (line === 'NO LINE' || line === 'MANUAL / NO LINE' ? line : `LINE ${line}`) + ' SUMMARY';
+    if (subtitle) subtitle.textContent = `${rows.length} style(s) • ${wpState.lastUpdatedText || '--'}`;
+    if (!rows.length) {
+      content.innerHTML = '<div class="wp-notif-ok">No styles found for this line and filter.</div>';
+      wpOpenModal('wp-modal-line-summary');
+      return;
+    }
+    const stats = [
+      ['Order Qty', aggregate.orderQty], ['Sewing Output', aggregate.sOut], ['Wash Send', aggregate.wSend],
+      ['Wash Receive', aggregate.wRcv], ['Wash Balance', aggregate.wBal],
+      ['Pending to Wash', aggregate.sOut - aggregate.wSend], ['Floor Balance', aggregate.floorBal]
+    ];
+    const detailRows = rows.slice().sort((a, b) =>
+      wpNormBuyerLabel(a.buyer).localeCompare(wpNormBuyerLabel(b.buyer)) ||
+      wpNaturalCompare(a.internalRef || '', b.internalRef || '') ||
+      wpNaturalCompare(a.style || '', b.style || '') ||
+      wpNaturalCompare(a.color || '', b.color || '')
+    ).map(row => {
+      const m = wpCalcRowMetrics_(row);
+      const key = encodeURIComponent(wpStyleKey_(row.buyer, row.internalRef, row.style, row.color));
+      return `<tr onclick="wpCloseModal('wp-modal-line-summary'); wpOpenDetailByKey('${key}')">
+        <td>${wpEsc(wpNormBuyerLabel(row.buyer))}</td><td>${wpEsc(row.internalRef)}</td><td>${wpEsc(row.style)}</td><td>${wpEsc(row.color)}</td>
+        <td>${wpFmt(m.orderQty)}</td><td>${wpFmtBal_(m.sewBal)}</td><td>${wpFmtBal_(m.wBal)}</td>
+        <td>${wpFmtBal_(m.pBal)}</td><td>${wpFmtBal_(m.floorBal)}</td></tr>`;
+    }).join('');
+    content.innerHTML = `<div class="wp-line-summary-grid">${stats.map(([label, value]) =>
+      `<div class="wp-line-summary-stat"><span>${label}</span><strong>${label.includes('Balance') || label === 'Pending to Wash' ? wpFmtBal_(value, true) : wpFmt(value)}</strong></div>`
+    ).join('')}</div>
+      <div class="wp-table-card"><table class="wp-table"><thead><tr><th>Buyer</th><th>Internal Ref</th><th>Style</th><th>Color</th><th>Order Qty</th><th>Sewing Balance</th><th>Wash Balance</th><th>Print Balance</th><th>Floor Balance</th></tr></thead><tbody>${detailRows}</tbody></table></div>`;
+    wpOpenModal('wp-modal-line-summary');
   }
 
   /* =====================================================
@@ -4437,7 +4658,7 @@ table.wp-table tbody tr {
               <td style="white-space:nowrap;">${wpEsc(t.date)}</td>
               <td style="white-space:nowrap;"><strong>${wpEsc(wpNormLine(t.lineNo))}</strong></td>
               <td style="white-space:nowrap;">${wpFmt(t.sewingInput)} / ${wpFmt(t.sewingOutput)} / ${wpFmt(t.sewingReject)}</td>
-              <td>${wpEsc(t.washLocation || '')}</td>
+              <td>${wpEsc(t.washLocation || 'LKL')}</td>
               <td>${wpFmt(t.washSend)}${t.washSendChallan ? `<span class="wp-sub">${wpEsc(t.washSendChallan)}</span>` : ''}</td>
               <td>${wpFmt(t.washReceive)}${t.washReceiveChallan ? `<span class="wp-sub">${wpEsc(t.washReceiveChallan)}</span>` : ''}</td>
               <td class="${t.washShort < 0 ? 'wp-neg' : (t.washShort > 0 ? 'wp-pos' : '')}">${wpFmtDiff(t.washShort)}</td>
@@ -4574,7 +4795,15 @@ table.wp-table tbody tr {
         <table class="wp-table">
           <thead><tr><th>Name</th><th>User ID</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody>
-            ${(res.users || []).map(u => {
+            ${(res.users || []).slice().sort((a, b) => {
+              const roleRank = role => {
+                const normalized = String(role || '').toUpperCase();
+                return normalized === 'OWNER' ? 0 : (normalized === 'ADMIN' || normalized === 'SUB_OWNER' ? 1 : 2);
+              };
+              return roleRank(a.role) - roleRank(b.role) ||
+                wpNaturalCompare(a.userId || a.name || '', b.userId || b.name || '') ||
+                wpNaturalCompare(a.name || '', b.name || '');
+            }).map(u => {
               const targetIsOwner = u.role === 'OWNER';
               const targetIsAdmin = u.role === 'ADMIN';
               const targetIsElevated = targetIsAdmin || u.role === 'SUB_OWNER';
@@ -4591,9 +4820,9 @@ table.wp-table tbody tr {
                     ${canChangePin ? `<button class="wp-btn wp-btn-warn wp-btn-sm" onclick="wpPromptChangePin('${wpEsc(u.userId)}','${wpEsc(wpUpper(u.name))}',${isSelf ? 'true' : 'false'})">PIN</button>` : '<span style="font-size:11px; color:#64748b;">Protected</span>'}
                     ${canManage ? `
                       <button class="wp-btn wp-btn-light wp-btn-sm" onclick="wpToggleUser('${wpEsc(u.userId)}','${wpEsc(u.status)}')">${u.status === 'Active' ? 'Disable' : 'Enable'}</button>
-                      ${isOwner ? `<button class="wp-btn wp-btn-info wp-btn-sm" onclick='wpEditUserPermissions_(${wpEsc(JSON.stringify(u))})'>Permissions</button>` : ''}
                       <button class="wp-btn wp-btn-danger wp-btn-sm" onclick="wpDeleteUser('${wpEsc(u.userId)}','${wpEsc(u.name)}')" title="Delete"><i class="fa-solid fa-trash"></i></button>
                     ` : ''}
+                    ${isOwner ? `<button class="wp-btn wp-btn-info wp-btn-sm" onclick='wpEditUserPermissions_(${wpEsc(JSON.stringify(u))})'>Permissions</button>` : ''}
                   </td>
                 </tr>
               `;
@@ -4646,16 +4875,27 @@ table.wp-table tbody tr {
   }
 
   function wpResetUserEditor_() {
+    document.getElementById('u-name').value = '';
     document.getElementById('u-name').disabled = false;
+    document.getElementById('u-pin').value = '';
     document.getElementById('u-pin').disabled = false;
+    document.getElementById('u-edit-id').value = '';
     document.getElementById('u-role').disabled = false;
     document.getElementById('u-role').value = 'USER';
     wpSetPermissionDefaults_('USER');
+    ['u-perm-add', 'u-perm-edit-own', 'u-perm-edit-all', 'u-perm-delete', 'u-perm-export', 'u-perm-alerts', 'u-perm-manage']
+      .forEach(id => { document.getElementById(id).disabled = false; });
+    document.getElementById('wp-user-save').disabled = false;
     document.getElementById('wp-user-save').textContent = 'Add User';
+    document.getElementById('wp-user-cancel').style.display = 'none';
+  }
+
+  function wpCancelUserEdit_() {
+    wpResetUserEditor_();
   }
 
   function wpEditUserPermissions_(user) {
-    if (!wpState.user || wpState.user.role !== 'OWNER' || !user || user.role === 'OWNER') return;
+    if (!wpState.user || wpState.user.role !== 'OWNER' || !user) return;
     document.getElementById('u-edit-id').value = user.userId;
     document.getElementById('u-name').value = user.name || '';
     document.getElementById('u-name').disabled = true;
@@ -4671,7 +4911,14 @@ table.wp-table tbody tr {
     document.getElementById('u-perm-export').checked = !!p.exportShare;
     document.getElementById('u-perm-alerts').checked = !!p.viewAlerts;
     document.getElementById('u-perm-manage').checked = !!p.manageUsers;
-    document.getElementById('wp-user-save').textContent = 'Save Permissions';
+    const fixedOwner = user.role === 'OWNER';
+    ['u-perm-add', 'u-perm-edit-own', 'u-perm-edit-all', 'u-perm-delete', 'u-perm-export', 'u-perm-alerts', 'u-perm-manage']
+      .forEach(id => { document.getElementById(id).disabled = fixedOwner; });
+    const saveButton = document.getElementById('wp-user-save');
+    saveButton.disabled = fixedOwner;
+    saveButton.textContent = fixedOwner ? 'Owner Permissions Are Fixed' : 'Save Permissions';
+    document.getElementById('wp-user-cancel').style.display = 'inline-flex';
+    document.getElementById('wp-user-permissions').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   /* Connected to Custom Change PIN Modal (No browser prompt!) */
@@ -5374,6 +5621,101 @@ table.wp-table tbody tr {
     wpApplyXlPageSetup_(ws, '1:4');
   }
 
+  function wpBuildWashLocationStatusSheet_(wb, rows, used) {
+    const ws = wb.addWorksheet(wpSafeSheetName('WASH LOCATION STATUS', used), {
+      views: [{ state: 'frozen', ySplit: 3 }]
+    });
+    const headers = ['Wash Location', 'Styles', 'Order Qty', 'Sewing Output', 'Wash Send', 'Wash Receive', 'Wash Balance', 'Pending to Wash', 'Floor Balance'];
+    const lastCol = headers.length;
+    ws.mergeCells(1, 1, 1, lastCol);
+    ws.getCell(1, 1).value = 'Wash & Print — WASH LOCATION STATUS';
+    for (let col = 1; col <= lastCol; col++) {
+      wpStyleXlCell_(ws.getCell(1, col), { bg: PORTAL_XL.HEADER_MAIN, color: PORTAL_XL.WHITE, bold: true, size: 13, align: 'center', strongBorder: true });
+    }
+    ws.getRow(1).height = 28;
+    ws.mergeCells(2, 1, 2, lastCol);
+    ws.getCell(2, 1).value = `Generated: ${wpGetBSTNow()} • Pending to Wash = Sewing Output - Wash Send`;
+    for (let col = 1; col <= lastCol; col++) {
+      wpStyleXlCell_(ws.getCell(2, col), { bg: PORTAL_XL.META_BG, color: PORTAL_XL.HEADER_DARK, bold: true, size: 9, align: 'center' });
+    }
+    ws.getRow(2).height = 22;
+    headers.forEach((header, index) => {
+      const cell = ws.getCell(3, index + 1);
+      cell.value = header;
+      wpStyleXlCell_(cell, { bg: PORTAL_XL.COL_HDR_BG, color: PORTAL_XL.COL_HDR_TEXT, bold: true, size: 9.5, topStyle: 'thin', bottomStyle: 'thin' });
+    });
+    ws.getRow(3).height = 24;
+
+    const locations = new Map();
+    (rows || []).forEach(row => {
+      const location = wpUpper(row.washLocation || 'LKL') || 'LKL';
+      if (!locations.has(location)) locations.set(location, wpCreateAgg_());
+      wpAddToAgg_(locations.get(location), wpCalcRowMetrics_(row));
+    });
+    const sortedLocations = [...locations.keys()].sort((a, b) =>
+      a === 'LKL' ? (b === 'LKL' ? 0 : -1) : b === 'LKL' ? 1 : wpNaturalCompare(a, b)
+    );
+    const negativeCols = [7, 8, 9];
+    let rowNum = 4;
+    sortedLocations.forEach((location, index) => {
+      const agg = locations.get(location);
+      const bg = index % 2 ? PORTAL_XL.ROW_ALT : PORTAL_XL.WHITE;
+      const values = [
+        location, agg.count, agg.orderQty, agg.sOut, agg.wSend, agg.wRcv,
+        { formula: `IFERROR(E${rowNum}-F${rowNum},0)`, result: agg.wBal },
+        { formula: `IFERROR(D${rowNum}-E${rowNum},0)`, result: agg.sOut - agg.wSend },
+        agg.floorBal
+      ];
+      values.forEach((value, index) => {
+        const col = index + 1;
+        const cell = ws.getCell(rowNum, col);
+        cell.value = value;
+        const raw = col === 7 ? agg.wBal : col === 8 ? agg.sOut - agg.wSend : col === 9 ? agg.floorBal : 0;
+        const alert = negativeCols.includes(col) && raw < 0;
+        wpStyleXlCell_(cell, {
+          bg: alert ? PORTAL_XL.DANGER_BG : bg,
+          color: alert ? PORTAL_XL.DANGER : PORTAL_XL.TEXT_DARK,
+          bold: col === 1 || negativeCols.includes(col),
+          numFmt: col > 1 ? '#,##0' : undefined
+        });
+      });
+      ws.getRow(rowNum).height = 22;
+      rowNum++;
+    });
+
+    const grandRow = rowNum;
+    ws.getCell(grandRow, 1).value = 'GRAND TOTAL';
+    wpStyleXlCell_(ws.getCell(grandRow, 1), { bg: PORTAL_XL.GRAND_BG, color: PORTAL_XL.WHITE, bold: true, size: 10, strongBorder: true });
+    for (let col = 2; col <= lastCol; col++) {
+      const cell = ws.getCell(grandRow, col);
+      const letter = ws.getColumn(col).letter;
+      const result = col === 7 ? sortedLocations.reduce((sum, location) => sum + locations.get(location).wBal, 0)
+        : col === 8 ? sortedLocations.reduce((sum, location) => sum + locations.get(location).sOut - locations.get(location).wSend, 0)
+          : col === 9 ? sortedLocations.reduce((sum, location) => sum + locations.get(location).floorBal, 0)
+            : sortedLocations.reduce((sum, location) => {
+              const agg = locations.get(location);
+              return sum + (col === 2 ? agg.count : col === 3 ? agg.orderQty : col === 4 ? agg.sOut : col === 5 ? agg.wSend : agg.wRcv);
+            }, 0);
+      const formula = col === 7 ? `IFERROR(E${grandRow}-F${grandRow},0)`
+        : col === 8 ? `IFERROR(D${grandRow}-E${grandRow},0)`
+          : col === 9 ? `SUM(I4:I${grandRow - 1})`
+            : `SUM(${letter}4:${letter}${grandRow - 1})`;
+      const alert = negativeCols.includes(col) && result < 0;
+      cell.value = { formula, result };
+      wpStyleXlCell_(cell, {
+        bg: alert ? PORTAL_XL.DANGER : PORTAL_XL.GRAND_BG,
+        color: PORTAL_XL.WHITE, bold: true, size: 10, strongBorder: true, numFmt: '#,##0'
+      });
+    }
+    ws.getRow(grandRow).height = 24;
+    if (grandRow > 4) {
+      wpAddNegConditionalFmt_(ws, `G4:I${grandRow}`);
+    }
+    [20, 10, 13, 14, 12, 14, 14, 16, 14].forEach((width, index) => { ws.getColumn(index + 1).width = width; });
+    wpAutoFitColumns_(ws);
+    wpApplyXlPageSetup_(ws, '1:3');
+  }
+
   /** Builds clean side-by-side Ref sheet — Wash rows ONLY on left, Print rows ONLY on right (zero blank/junk rows!) */
   function wpBuildRefSheet_(wb, refName, txs, used) {
     const name = wpSafeSheetName(refName, used);
@@ -5522,7 +5864,7 @@ table.wp-table tbody tr {
         // Wash Send (A..G)
         const wsVals = [
           wt.color || '', Number(wt.orderQty || 0),
-          hasWS ? (wt.date || '') : '', hasWS ? wLine : '', hasWS ? (wt.washSendChallan || '') : '', hasWS ? (wt.washLocation || '') : '', hasWS ? wSendNum : 0
+          hasWS ? (wt.date || '') : '', hasWS ? wLine : '', hasWS ? (wt.washSendChallan || '') : '', hasWS ? (wt.washLocation || 'LKL') : '', hasWS ? wSendNum : 0
         ];
         wsVals.forEach((v, ci) => {
           const cell = ws.getCell(rn, 1 + ci);
@@ -5767,6 +6109,7 @@ table.wp-table tbody tr {
     // Reserve summary sheet names first so Ref sheet names never collide
     const previewUsed = new Set();
     if (dashRows.length) wpSafeSheetName('WASH HOME', previewUsed);
+    if (dashRows.length) wpSafeSheetName('WASH LOCATION STATUS', previewUsed);
     if (buyerRows.length) wpSafeSheetName('BUYER SUMMARY', previewUsed);
     if (lineRows.length) wpSafeSheetName('LINE STATUS', previewUsed);
     const sortedRefKeys = [...refGroups.keys()].sort(wpNaturalCompare);
@@ -5777,6 +6120,7 @@ table.wp-table tbody tr {
     // 1. WASH HOME Sheet (Styles Dashboard with clickable Internal Ref hyperlinks)
     if (dashRows.length) {
       wpBuildWashHomeSheet_(wb, dashRows, used, refSheetMap);
+      wpBuildWashLocationStatusSheet_(wb, dashRows, used);
     }
 
     // 2. BUYER SUMMARY Sheet (Buyer-grouped detailed view with subtotals & Floor Balance)
@@ -5966,10 +6310,16 @@ table.wp-table tbody tr {
    * INITIALIZE APP ON LOAD
    * ===================================================== */
   let wpInstallPromptEvent = null;
+  let wpInstallBannerDismissed = false;
 
   function wpHideInstallBanner_() {
     const banner = document.getElementById('wp-install-banner');
     if (banner) banner.style.display = 'none';
+  }
+
+  function wpDismissInstallBanner_() {
+    wpInstallBannerDismissed = true;
+    wpHideInstallBanner_();
   }
 
   function wpIsStandaloneMode_() {
@@ -5979,7 +6329,7 @@ table.wp-table tbody tr {
   function wpShowIosInstallTip_() {
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isSafari = /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
-    if (!isIos || !isSafari || wpIsStandaloneMode_()) return;
+    if (!isIos || !isSafari || wpIsStandaloneMode_() || wpInstallBannerDismissed) return;
     const banner = document.getElementById('wp-install-banner');
     const button = document.getElementById('wp-install-button');
     const tip = document.getElementById('wp-install-tip');
@@ -5998,7 +6348,7 @@ table.wp-table tbody tr {
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
-    if (wpIsStandaloneMode_()) return;
+    if (wpIsStandaloneMode_() || wpInstallBannerDismissed) return;
     wpInstallPromptEvent = event;
     const banner = document.getElementById('wp-install-banner');
     const button = document.getElementById('wp-install-button');
