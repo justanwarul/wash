@@ -26,7 +26,7 @@ const CONFIG = {
   },
 
   HEADERS: {
-    USERS: ['UserID', 'Name', 'PIN', 'Role', 'Status'],
+    USERS: ['UserID', 'Name', 'PIN', 'Role', 'Status', 'Can Add Entry', 'Can Edit Own Entries', 'Can Edit All Entries', 'Can Delete Entries', 'Can Export and Share', 'Can View Alerts', 'Can Manage Users'],
     ORDERS: [
       'Buyer', 'Internal Ref', 'Style', 'Color',
       'Order Qty', 'Wash Location', 'Line', 'Status'
@@ -81,15 +81,25 @@ const CONFIG = {
   },
 
   DEFAULTS: {
-    WASH_LOC: 'IN-HOUSE',
+    WASH_LOC: 'LKL',
     PRINT_LOC: 'IN-HOUSE'
   },
 
   ROLES: {
     OWNER: 'OWNER',
+    SUB_OWNER: 'SUB_OWNER',
     ADMIN: 'ADMIN',
     USER: 'USER'
   },
+  USER_PERMISSIONS: [
+    { key: 'addEntry', header: 'Can Add Entry' },
+    { key: 'editOwn', header: 'Can Edit Own Entries' },
+    { key: 'editAll', header: 'Can Edit All Entries' },
+    { key: 'deleteEntries', header: 'Can Delete Entries' },
+    { key: 'exportShare', header: 'Can Export and Share' },
+    { key: 'viewAlerts', header: 'Can View Alerts' },
+    { key: 'manageUsers', header: 'Can Manage Users' }
+  ],
 
   // Protected Owner Account (Cannot be deleted or edited by anyone else)
   DEFAULT_OWNER: {
@@ -111,6 +121,22 @@ const CONFIG = {
 
 function getSpreadsheet_() {
   return SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function apiAuthorizePermission(pin, permission) {
+  return safeCall_(() => {
+    requirePermission_(pin, permission);
+    return { ok: true };
+  });
+}
+
+function normalizeUserPermissions_(requested, role) {
+  const defaults = defaultUserPermissions_(role);
+  const source = requested && typeof requested === 'object' ? requested : {};
+  return CONFIG.USER_PERMISSIONS.reduce((permissions, p) => {
+    permissions[p.key] = source[p.key] === undefined ? defaults[p.key] : source[p.key] === true;
+    return permissions;
+  }, {});
 }
 
 function getSheetByName_(name) {
@@ -160,6 +186,7 @@ function setup() {
   });
 
   ensureOwnerExists_();
+  ensureUserPermissionColumns_();
   removeUnneededSheets_();
   protectPortalSheets_();
 }
@@ -312,6 +339,8 @@ function doPost(e) {
       apiGetDataVersion: apiGetDataVersion,
       apiGetTransactions: apiGetTransactions,
       apiGetAllTransactions: apiGetAllTransactions,
+      apiGetAllTransactionsForAlerts: apiGetAllTransactionsForAlerts,
+      apiAuthorizePermission: apiAuthorizePermission,
       apiGetDailySummary: apiGetDailySummary,
       apiLogin: apiLogin,
       apiListUsers: apiListUsers,
@@ -373,6 +402,13 @@ function apiGetTransactions(buyer, internalRef, style, color) {
 
 function apiGetAllTransactions(limit) {
   return safeCall_(() => getRecentTransactions_({ limit: limit || 5000 }));
+}
+
+function apiGetAllTransactionsForAlerts(pin) {
+  return safeCall_(() => {
+    requirePermission_(pin, 'viewAlerts');
+    return getRecentTransactions_({ limit: 5000 });
+  });
 }
 
 function apiGetDailySummary(dateStr) {
@@ -506,7 +542,7 @@ function apiBulkImport(pin, payload) {
  * ========================================================================= */
 /**
  * 04_Auth.gs
- * Role Hierarchy: OWNER > ADMIN > USER
+ * Role Hierarchy: OWNER > ADMIN/SUB_OWNER > USER
  * - OWNER is completely hidden from User List for anyone except OWNER.
  * - OWNER can change OWNER's, any ADMIN's, and any USER's PIN.
  * - ADMIN can change own PIN and any USER's PIN (NOT another ADMIN or OWNER).
@@ -526,11 +562,60 @@ function ensureOwnerExists_() {
   sheet.appendRow([o.USER_ID, o.NAME, "'" + o.PIN, o.ROLE, o.STATUS]);
 }
 
+function ensureUserPermissionColumns_() {
+  const sheet = getSheetByName_(CONFIG.SHEETS.USERS);
+  const current = sheet.getLastColumn() ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0] : [];
+  const headers = current.map(v => String(v || '').trim());
+  CONFIG.USER_PERMISSIONS.forEach(p => {
+    if (headers.indexOf(p.header) === -1) {
+      headers.push(p.header);
+      sheet.getRange(1, headers.length).setValue(p.header)
+        .setBackground(CONFIG.THEME.HEADER_DARK).setFontColor('#ffffff').setFontWeight('bold')
+        .setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true);
+    }
+  });
+  return CONFIG.USER_PERMISSIONS.reduce((map, p) => {
+    map[p.key] = headers.indexOf(p.header);
+    return map;
+  }, {});
+}
+
+function defaultUserPermissions_(role) {
+  const normalizedRole = String(role || CONFIG.ROLES.USER).toUpperCase();
+  if (normalizedRole === CONFIG.ROLES.OWNER || normalizedRole === CONFIG.ROLES.ADMIN) {
+    return { addEntry: true, editOwn: true, editAll: true, deleteEntries: true, exportShare: true, viewAlerts: true, manageUsers: true };
+  }
+  if (normalizedRole === CONFIG.ROLES.SUB_OWNER) {
+    return { addEntry: true, editOwn: true, editAll: true, deleteEntries: true, exportShare: true, viewAlerts: true, manageUsers: false };
+  }
+  return { addEntry: true, editOwn: true, editAll: false, deleteEntries: false, exportShare: true, viewAlerts: true, manageUsers: false };
+}
+
+function userPermissionsFromRow_(row, columns, role) {
+  const defaults = defaultUserPermissions_(role);
+  if (String(role || '').toUpperCase() === CONFIG.ROLES.OWNER) return defaults;
+  return CONFIG.USER_PERMISSIONS.reduce((permissions, p) => {
+    const index = columns[p.key];
+    const stored = index >= 0 ? row[index] : '';
+    permissions[p.key] = stored === '' || stored === null || stored === undefined
+      ? defaults[p.key]
+      : stored === true || String(stored).toLowerCase() === 'true' || stored === 1;
+    return permissions;
+  }, {});
+}
+
+function requirePermission_(pin, permission) {
+  const user = authenticate_(pin);
+  if (!user.permissions[permission]) throw new Error('Access denied. Required permission: ' + permission + '.');
+  return user;
+}
+
 function authenticate_(pin) {
   const cleanPin = String(pin == null ? '' : pin).trim();
   if (!cleanPin) throw new Error('PIN is required.');
 
   const sheet = getSheetByName_(CONFIG.SHEETS.USERS);
+  const permissionColumns = ensureUserPermissionColumns_();
   const data = sheet.getDataRange().getValues();
 
   for (let i = 1; i < data.length; i++) {
@@ -538,12 +623,14 @@ function authenticate_(pin) {
     const rowPin = String(r[2] == null ? '' : r[2]).replace(/^'/, '').trim();
     const status = String(r[4] || 'Active').trim();
     if (rowPin === cleanPin && status.toLowerCase() === 'active') {
+      const role = String(r[3] || 'USER').trim().toUpperCase();
       return {
         rowNum: i + 1,
         userId: String(r[0] || '').trim(),
         name: String(r[1] || '').trim().toUpperCase(),
-        role: String(r[3] || 'USER').trim().toUpperCase(),
-        status: status
+        role: role,
+        status: status,
+        permissions: userPermissionsFromRow_(r, permissionColumns, role)
       };
     }
   }
@@ -552,8 +639,8 @@ function authenticate_(pin) {
 
 function requireAdminOrOwner_(pin) {
   const user = authenticate_(pin);
-  if (user.role !== CONFIG.ROLES.OWNER && user.role !== CONFIG.ROLES.ADMIN) {
-    throw new Error('Access denied. Admin or Owner privilege required.');
+  if (!user.permissions.manageUsers) {
+    throw new Error('Access denied. User management permission required.');
   }
   return user;
 }
@@ -570,7 +657,8 @@ function loginWithPin_(pin) {
       userId: user.userId,
       name: user.name,
       role: user.role,
-      status: user.status
+      status: user.status,
+      permissions: user.permissions
     }
   };
 }
@@ -578,6 +666,7 @@ function loginWithPin_(pin) {
 function listUsers_(actorPin) {
   const actor = requireAdminOrOwner_(actorPin);
   const sheet = getSheetByName_(CONFIG.SHEETS.USERS);
+  const columns = ensureUserPermissionColumns_();
   const data = sheet.getDataRange().getValues();
   const users = [];
 
@@ -595,7 +684,8 @@ function listUsers_(actorPin) {
       name: String(data[i][1] || '').trim().toUpperCase(),
       role: role,
       status: String(data[i][4] || 'Active').trim(),
-      isProtected: role === CONFIG.ROLES.OWNER
+      isProtected: role === CONFIG.ROLES.OWNER,
+      permissions: userPermissionsFromRow_(data[i], columns, role)
     });
   }
 
@@ -614,10 +704,10 @@ function addUser_(actorPin, data) {
   if (role === CONFIG.ROLES.OWNER) {
     return { ok: false, error: 'Only one Owner account is allowed.' };
   }
-  if (role === CONFIG.ROLES.ADMIN && actor.role !== CONFIG.ROLES.OWNER) {
-    return { ok: false, error: 'Only the Owner can create Admin accounts.' };
+  if ([CONFIG.ROLES.ADMIN, CONFIG.ROLES.SUB_OWNER].includes(role) && actor.role !== CONFIG.ROLES.OWNER) {
+    return { ok: false, error: 'Only the Owner can create elevated accounts.' };
   }
-  if (![CONFIG.ROLES.ADMIN, CONFIG.ROLES.USER].includes(role)) {
+  if (![CONFIG.ROLES.ADMIN, CONFIG.ROLES.SUB_OWNER, CONFIG.ROLES.USER].includes(role)) {
     role = CONFIG.ROLES.USER;
   }
 
@@ -639,8 +729,14 @@ function addUser_(actorPin, data) {
     }
   }
   const userId = 'USR-' + String(maxIdNum + 1).padStart(3, '0');
-  sheet.appendRow([userId, name, "'" + newPin, role, 'Active']);
-  sheet.getRange(sheet.getLastRow(), 1, 1, 5)
+  const columns = ensureUserPermissionColumns_();
+  const permissions = actor.role === CONFIG.ROLES.OWNER
+    ? normalizeUserPermissions_(data && data.permissions, role)
+    : defaultUserPermissions_(role);
+  const row = [userId, name, "'" + newPin, role, 'Active'];
+  CONFIG.USER_PERMISSIONS.forEach(p => { row[columns[p.key]] = permissions[p.key]; });
+  sheet.appendRow(row);
+  sheet.getRange(sheet.getLastRow(), 1, 1, row.length)
     .setHorizontalAlignment('center')
     .setVerticalAlignment('middle');
 
@@ -664,14 +760,22 @@ function updateUser_(actorPin, data) {
       if (targetRole === CONFIG.ROLES.OWNER) {
         return { ok: false, error: 'The Owner account is protected and cannot be disabled or modified.' };
       }
-      if (targetRole === CONFIG.ROLES.ADMIN && actor.role !== CONFIG.ROLES.OWNER) {
-        return { ok: false, error: 'Only the Owner can modify Admin accounts.' };
+      if ([CONFIG.ROLES.ADMIN, CONFIG.ROLES.SUB_OWNER].includes(targetRole) && actor.role !== CONFIG.ROLES.OWNER) {
+        return { ok: false, error: 'Only the Owner can modify elevated accounts.' };
+      }
+      if (data && data.permissions && actor.role !== CONFIG.ROLES.OWNER) {
+        return { ok: false, error: 'Only the Owner can change user permissions.' };
       }
       if (newStatus) {
         sheet.getRange(i + 1, 5).setValue(newStatus);
       }
+      if (data && data.permissions) {
+        const columns = ensureUserPermissionColumns_();
+        const permissions = normalizeUserPermissions_(data.permissions, targetRole);
+        CONFIG.USER_PERMISSIONS.forEach(p => sheet.getRange(i + 1, columns[p.key] + 1).setValue(permissions[p.key]));
+      }
       try { if (typeof logAudit_ === 'function') logAudit_(actor.name, 'UPDATE_USER', targetId, 'Status -> ' + newStatus); } catch (e) {}
-      return { ok: true, message: 'User status updated to ' + newStatus };
+      return { ok: true, message: newStatus ? 'User status updated to ' + newStatus : 'User permissions updated.' };
     }
   }
   return { ok: false, error: 'User not found.' };
@@ -691,8 +795,8 @@ function deleteUser_(actorPin, targetUserId) {
       if (targetRole === CONFIG.ROLES.OWNER) {
         return { ok: false, error: 'The Owner account can never be deleted.' };
       }
-      if (targetRole === CONFIG.ROLES.ADMIN && actor.role !== CONFIG.ROLES.OWNER) {
-        return { ok: false, error: 'Only the Owner can delete Admin accounts.' };
+      if ([CONFIG.ROLES.ADMIN, CONFIG.ROLES.SUB_OWNER].includes(targetRole) && actor.role !== CONFIG.ROLES.OWNER) {
+        return { ok: false, error: 'Only the Owner can delete elevated accounts.' };
       }
       sheet.deleteRow(i + 1);
       try { if (typeof logAudit_ === 'function') logAudit_(actor.name, 'DELETE_USER', targetId, cleanText_(rows[i][1])); } catch (e) {}
@@ -714,7 +818,7 @@ function changePin_(actorPin, targetUserId, newPin) {
   const isSelf = actor.userId.toUpperCase() === targetId;
 
   // USER can ONLY change their own PIN
-  if (actor.role === CONFIG.ROLES.USER && !isSelf) {
+  if (!actor.permissions.manageUsers && !isSelf) {
     return { ok: false, error: 'You can only change your own PIN.' };
   }
 
@@ -875,7 +979,7 @@ function addOrder_(pin, data) {
   const style = cleanText_(data && data.style).toUpperCase();
   const color = cleanText_(data && data.color).toUpperCase();
   const orderQty = toNumber_(data && data.orderQty);
-  const washLocation = cleanText_(data && data.washLocation).toUpperCase();
+  const washLocation = cleanText_(data && data.washLocation).toUpperCase() || CONFIG.DEFAULTS.WASH_LOC;
   const line = formatLinePad_(cleanText_(data && data.line));
   const status = cleanText_(data && data.status) || 'Running';
 
@@ -937,7 +1041,7 @@ function updateOrder_(pin, data) {
     if (rowKey === targetKey) {
       const rowNum = i + 1;
       if (data.orderQty !== undefined) sheet.getRange(rowNum, 5).setValue(toNumber_(data.orderQty));
-      if (data.washLocation !== undefined) sheet.getRange(rowNum, 6).setValue(cleanText_(data.washLocation).toUpperCase());
+      if (data.washLocation !== undefined) sheet.getRange(rowNum, 6).setValue(cleanText_(data.washLocation).toUpperCase() || CONFIG.DEFAULTS.WASH_LOC);
       if (data.line !== undefined) sheet.getRange(rowNum, 7).setValue("'" + formatLinePad_(cleanText_(data.line)));
       if (data.status !== undefined) sheet.getRange(rowNum, 8).setValue(cleanText_(data.status));
 
@@ -1040,7 +1144,7 @@ function cleanOrdersDuplicateLines() {
  * - Conditional Challan Validation (Wash / Print / Finishing; Heat Seal exempt)
  * - Direct Finishing sync from Print Send (no separate challan required)
  * - Auto-sync new / blank Order Qty via ensureOrderWithQty_()
- * - Default Wash/Print Location: IN-HOUSE (only when section is active)
+ * - Default Wash Location: LKL; Print Location: IN-HOUSE (only when section is active)
  * - Duplicate Warning ONLY when Color + Challan No + Qty match in the same section
  * - USER can add & edit ONLY their own entries; OWNER/ADMIN can edit & delete any entry
  * - Middle + Center alignment in Google Sheet
@@ -1071,7 +1175,7 @@ function validateTxChallans_(p) {
 }
 
 function addTransaction_(pin, data) {
-  const actor = authenticate_(pin);
+  const actor = requirePermission_(pin, 'addEntry');
 
   const date = normalizeDate_(data && data.date) || todayDate_();
   const buyer = cleanText_(data && data.buyer).toUpperCase();
@@ -1249,10 +1353,12 @@ function updateTransaction_(pin, data) {
   for (let i = 1; i < values.length; i++) {
     if (cleanText_(values[i][0]) === txId) {
       const enteredBy = cleanText_(values[i][29]);
-      const isPrivileged = (actor.role === CONFIG.ROLES.OWNER || actor.role === CONFIG.ROLES.ADMIN);
+      const isPrivileged = actor.permissions.editAll;
 
       // USER শুধু নিজের করা এন্ট্রি এডিট করতে পারবে; OWNER/ADMIN সবার এন্ট্রি এডিট করতে পারবে
-      if (!isPrivileged && enteredBy.toUpperCase() !== actor.name.toUpperCase()) {
+      if (isPrivileged) {
+        // The permission is checked per operation, independent of the legacy role.
+      } else if (!actor.permissions.editOwn || enteredBy.toUpperCase() !== actor.name.toUpperCase()) {
         throw new Error('You can only edit your own entries.');
       }
 
@@ -1360,7 +1466,7 @@ function updateTransaction_(pin, data) {
 }
 
 function deleteTransaction_(pin, txId) {
-  const actor = requireAdminOrOwner_(pin); // USER cannot delete
+  const actor = requirePermission_(pin, 'deleteEntries');
   const cleanId = cleanText_(txId);
   if (!cleanId) throw new Error('TxID is required for deletion.');
 

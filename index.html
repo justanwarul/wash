@@ -33,6 +33,14 @@
     --row-even: #f5f9f8;
     --row-hover: #e2f2ed;
   }
+  .wp-install-banner {
+    display: none; align-items: center; justify-content: space-between; gap: 12px;
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 9px;
+    padding: 9px 12px; margin: 0 0 12px; color: #1e3a8a;
+  }
+  .wp-install-tip { font-size: 11.5px; color: #475569; }
+  .wp-permission-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:7px; grid-column:1/-1; }
+  .wp-permission-option { display:flex; align-items:center; gap:7px; padding:7px 9px; background:#fff; border:1px solid #d5dde5; border-radius:7px; font-size:12px; }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -1162,6 +1170,10 @@ table.wp-table tbody tr {
       <div class="wp-brand-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
       </div>
+      <div class="wp-install-banner" id="wp-install-banner" role="status">
+        <div><strong>অ্যাপস ইনস্টল করুন</strong><div class="wp-install-tip" id="wp-install-tip">Install the app for quick, full-screen access.</div></div>
+        <button class="wp-btn wp-btn-primary wp-btn-sm" id="wp-install-button" type="button" onclick="wpInstallApp()">অ্যাপস ইনস্টল করুন</button>
+      </div>
       <div>
         <div class="wp-title">Wash &amp; Print Portal</div>
         <div class="wp-subtitle">
@@ -1171,6 +1183,10 @@ table.wp-table tbody tr {
           <span class="wp-live-pill" id="wp-live-pill" title="Auto-syncing live updates"><span class="wp-live-dot"></span>Live</span>
           <span class="wp-ver-pill" id="wp-app-version" title="System Version">v2.0.0</span>
           <span id="wp-bg-status" style="display:none;">Syncing...</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; padding:10px 0;">
+          <label for="wp-alert-date" style="font-weight:700;">Production Date</label>
+          <input type="date" id="wp-alert-date" class="wp-input" style="width:auto;" onchange="wpRenderDateEntryStatus_()" />
         </div>
       </div>
     </div>
@@ -1249,11 +1265,11 @@ table.wp-table tbody tr {
       </button>
     </div>
     <div class="wp-export-bar">
-      <button class="wp-btn wp-btn-primary wp-btn-sm" onclick="wpExportAllExcel()">
+      <button class="wp-btn wp-btn-primary wp-btn-sm" id="wp-btn-export" onclick="wpExportAllExcel()">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 13 6 6"/><path d="m15 13-6 6"/></svg>
         Excel
       </button>
-      <button class="wp-btn wp-btn-wa wp-btn-sm" onclick="wpShareWhatsAppText('dashboard')">
+      <button class="wp-btn wp-btn-wa wp-btn-sm" id="wp-btn-share" onclick="wpShareWhatsAppText('dashboard')">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
         WhatsApp
       </button>
@@ -1286,6 +1302,9 @@ table.wp-table tbody tr {
         <input type="text" id="wp-search" class="wp-input wp-upper wp-span-all" placeholder="SEARCH BUYER, INTERNAL REF, STYLE, COLOR OR LINE..." oninput="wpHandleUpper(this); wpRender();" />
         <select id="wp-filter-buyer" class="wp-select" onchange="wpRender()">
           <option value="">ALL BUYERS</option>
+        </select>
+        <select id="wp-filter-location" class="wp-select" onchange="wpRender()">
+          <option value="">ALL LOCATIONS</option>
         </select>
         <select id="wp-filter-status" class="wp-select" onchange="wpRender()">
           <option value="Running">RUNNING STYLES</option>
@@ -1443,8 +1462,8 @@ table.wp-table tbody tr {
       <button class="wp-btn wp-btn-light wp-btn-sm" onclick="wpCloseModal('wp-modal-notif')">Close</button>
     </div>
     <div class="wp-tabs" id="wp-alert-tabs">
-      <button type="button" class="wp-tab active" data-atab="missing" onclick="wpSwitchAlertTab('missing')">Missing Days <span id="ac-missing" class="wp-ac-pill">0</span></button>
-      <button type="button" class="wp-tab" data-atab="negative" onclick="wpSwitchAlertTab('negative')">Negative Bal <span id="ac-negative" class="wp-ac-pill">0</span></button>
+      <button type="button" class="wp-tab active" data-atab="missing" onclick="wpSwitchAlertTab('missing')">Date-wise Entries <span id="ac-missing" class="wp-ac-pill">0</span></button>
+      <button type="button" class="wp-tab" data-atab="negative" onclick="wpSwitchAlertTab('negative')">Negative Balance <span id="ac-negative" class="wp-ac-pill">0</span></button>
       <button type="button" class="wp-tab" data-atab="over" onclick="wpSwitchAlertTab('over')">Over Order <span id="ac-over" class="wp-ac-pill">0</span></button>
       <button type="button" class="wp-tab" data-atab="short" onclick="wpSwitchAlertTab('short')">High Short <span id="ac-short" class="wp-ac-pill">0</span></button>
       <button type="button" class="wp-tab" data-atab="stale" onclick="wpSwitchAlertTab('stale')">No Qty / Stale <span id="ac-stale" class="wp-ac-pill">0</span></button>
@@ -1623,7 +1642,7 @@ table.wp-table tbody tr {
       </div>
     </div>
 
-    <!-- Accordion 2: Wash Send & Receive (Default OFF, IN-HOUSE) -->
+    <!-- Accordion 2: Wash Send & Receive (Default OFF, LKL) -->
     <div class="wp-entry-card c-wash">
       <div class="wp-acc-head" onclick="wpToggleSectionClick('wash', event)">
         <div class="wp-acc-title" style="color:#166534;">
@@ -1637,7 +1656,7 @@ table.wp-table tbody tr {
       </div>
       <div id="sec-wash" class="wp-acc-body">
         <div class="wp-grid" style="margin-bottom:0;">
-          <div class="wp-field"><label>Wash Location</label><input type="text" id="e-wash-loc" class="wp-input wp-upper" value="IN-HOUSE" placeholder="IN-HOUSE" oninput="wpHandleUpper(this)" /></div>
+          <div class="wp-field"><label>Wash Location</label><input type="text" id="e-wash-loc" class="wp-input wp-upper" value="LKL" placeholder="LKL" oninput="wpHandleUpper(this)" /></div>
           <div class="wp-field"><label>Wash Send Qty</label><input type="number" id="e-wash-send" class="wp-input" placeholder="0" min="0" oninput="wpUpdateLiveBalances()" /></div>
           <div class="wp-field"><label>Wash Send Challan <span class="wp-req" id="req-wash-sch" style="display:none;">*</span></label><input type="text" id="e-wash-sch" class="wp-input wp-upper" placeholder="CHALLAN NO" oninput="wpHandleUpper(this)" /></div>
           <div class="wp-field"><label>Wash Receive Qty</label><input type="number" id="e-wash-rcv" class="wp-input" placeholder="0" min="0" oninput="wpCalcWashShort(); wpUpdateLiveBalances();" /></div>
@@ -1822,7 +1841,7 @@ table.wp-table tbody tr {
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <button class="wp-btn wp-btn-primary wp-btn-sm" onclick="wpExportSingleExcel()" title="Download Excel"><i class="fa-solid fa-file-excel"></i> Excel</button>
-        <button class="wp-btn wp-btn-wa wp-btn-sm" onclick="wpShareWhatsAppText('detail')" title="Share WhatsApp Text"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+        <button class="wp-btn wp-btn-wa wp-btn-sm" id="wp-btn-share-detail" onclick="wpShareWhatsAppText('detail')" title="Share WhatsApp Text"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
         <button class="wp-btn wp-btn-light wp-btn-sm" onclick="wpCloseDetailModal()">Close</button>
       </div>
     </div>
@@ -1873,7 +1892,7 @@ table.wp-table tbody tr {
       <input type="date" id="daily-date" class="wp-input" style="width:auto;" onchange="wpLoadDailyReport()" />
       <button class="wp-btn wp-btn-primary wp-btn-sm" onclick="wpLoadDailyReport()">Load</button>
       <button class="wp-btn wp-btn-primary wp-btn-sm" onclick="wpExportDailyExcel()"><i class="fa-solid fa-file-excel"></i> Excel</button>
-      <button class="wp-btn wp-btn-wa wp-btn-sm" onclick="wpShareDailyText()"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+      <button class="wp-btn wp-btn-wa wp-btn-sm" id="wp-btn-share-daily" onclick="wpShareDailyText()"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
     </div>
     <div id="wp-daily-card" class="wp-capture-pad">Loading...</div>
   </div>
@@ -1891,14 +1910,28 @@ table.wp-table tbody tr {
       <div class="wp-field"><label>PIN (min 4 digits) <span class="wp-req">*</span></label><input type="text" id="u-pin" class="wp-input" placeholder="e.g. 5678" /></div>
       <div class="wp-field">
         <label>Role <span class="wp-req">*</span></label>
-        <select id="u-role" class="wp-select">
+        <select id="u-role" class="wp-select" onchange="wpSetPermissionDefaults_(this.value)">
           <option value="USER">USER</option>
           <option value="ADMIN" id="opt-role-admin">ADMIN</option>
+          <option value="SUB_OWNER" id="opt-role-sub-owner">SUB-OWNER</option>
         </select>
       </div>
       <div class="wp-field" style="display:flex; align-items:flex-end;">
-        <button class="wp-btn wp-btn-primary" style="width:100%;" onclick="wpAddUser()">Add User</button>
+        <button class="wp-btn wp-btn-primary" id="wp-user-save" style="width:100%;" onclick="wpAddUser()">Add User</button>
       </div>
+      <input type="hidden" id="u-edit-id" value="" />
+      <fieldset id="wp-user-permissions" style="margin:0 0 10px; padding:10px; border:1px solid #d5dde5; border-radius:8px;">
+        <legend style="font-weight:700; color:#334155;">Permissions</legend>
+        <div class="wp-permission-grid">
+          <label class="wp-permission-option"><input type="checkbox" id="u-perm-add" checked /> Can Add Entry</label>
+          <label class="wp-permission-option"><input type="checkbox" id="u-perm-edit-own" checked /> Can Edit Own Entries</label>
+          <label class="wp-permission-option"><input type="checkbox" id="u-perm-edit-all" /> Can Edit All Entries</label>
+          <label class="wp-permission-option"><input type="checkbox" id="u-perm-delete" /> Can Delete Entries</label>
+          <label class="wp-permission-option"><input type="checkbox" id="u-perm-export" checked /> Can Export Excel / Share Reports</label>
+          <label class="wp-permission-option"><input type="checkbox" id="u-perm-alerts" checked /> Can View / Manage Alerts</label>
+          <label class="wp-permission-option" id="u-perm-manage-wrap"><input type="checkbox" id="u-perm-manage" /> Can Manage Users</label>
+        </div>
+      </fieldset>
     </div>
     <div id="wp-users-list"></div>
   </div>
@@ -2277,7 +2310,35 @@ table.wp-table tbody tr {
   }
 
   function wpIsPrivileged() {
-    return !!(wpState.user && (wpState.user.role === 'OWNER' || wpState.user.role === 'ADMIN'));
+    return wpHasPermission_('editAll');
+  }
+
+  function wpHasPermission_(permission) {
+    const user = wpState.user;
+    if (!user) return false;
+    if (user.role === 'OWNER') return true;
+    const legacy = {
+      addEntry: true, editOwn: true,
+      editAll: user.role === 'ADMIN' || user.role === 'SUB_OWNER',
+      deleteEntries: user.role === 'ADMIN' || user.role === 'SUB_OWNER',
+      exportShare: true, viewAlerts: true, manageUsers: user.role === 'ADMIN'
+    };
+    return user.permissions && user.permissions[permission] !== undefined
+      ? user.permissions[permission] === true
+      : !!legacy[permission];
+  }
+
+  async function wpAuthorizePermission_(permission) {
+    if (!wpHasPermission_(permission)) {
+      wpToast('You do not have permission to perform this action.');
+      return false;
+    }
+    const result = await runServer('apiAuthorizePermission', wpState.pin, permission);
+    if (!result || !result.ok) {
+      wpToast((result && result.error) || 'Permission check failed.');
+      return false;
+    }
+    return true;
   }
 
   function wpRestoreSession() {
@@ -2292,10 +2353,11 @@ table.wp-table tbody tr {
         }
       }
     } catch (e) {}
+    wpUpdateAuthUI();
     wpUpdateGreeting();
   }
 
-  /* Smart Alerts (Post-login): Missing Days, Negative Bal, Over Order, High Short, No Qty / Stale */
+  /* Smart Alerts (Post-login): Missing Days, Negative Balance, Over Order, High Short, No Qty / Stale */
   function wpComputeSmartAlerts_() {
     const rows = wpState.allSummary || [];
     const negative = [];
@@ -2324,7 +2386,7 @@ table.wp-table tbody tr {
       if (m.sewBal < 0) issues.push(`Sewing Balance ${wpFmt(m.sewBal)}`);
       if (m.wBal < 0) issues.push(`Wash Balance ${wpFmt(m.wBal)}`);
       if (m.pBal < 0) issues.push(`Print Balance ${wpFmt(m.pBal)}`);
-      if (m.floorBal < 0) issues.push(`Floor Bal ${wpFmt(m.floorBal)}`);
+      if (m.floorBal < 0) issues.push(`Floor Balance ${wpFmt(m.floorBal)}`);
       if (issues.length) negative.push({ row: r, detail: issues.join(' • ') });
 
       if (m.orderQty > 0 && m.wSend > m.orderQty) {
@@ -2367,28 +2429,79 @@ table.wp-table tbody tr {
   }
 
   async function wpLoadNotifications() {
-    if (!wpState.user) return;
-    wpComputeSmartAlerts_();
+    if (!wpState.user || !wpHasPermission_('viewAlerts')) return;
     try {
-      const res = await runServer('apiGetAllTransactions', 2000);
+      const res = await runServer('apiGetAllTransactionsForAlerts', wpState.pin);
       if (!res || !res.ok) return;
       wpState.allTxCache = res.transactions || [];
-      const activeDates = new Set(wpState.allTxCache.map(t => String(t.date || '').slice(0, 10)).filter(Boolean));
-      const missing = [];
-      const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Dhaka' }));
-      const curY = now.getFullYear();
-      const curM = now.getMonth();
-
-      for (let day = now.getDate() - 1; day >= 1 && missing.length < 3; day--) {
-        const d = new Date(curY, curM, day);
-        if (d.getDay() === 5) continue;
-        const ds = `${curY}-${String(curM + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        if (!activeDates.has(ds)) missing.push({ date: ds });
-      }
-
-      wpState.missingDates = missing;
+      const dateInput = document.getElementById('wp-alert-date');
+      if (dateInput && !dateInput.value) dateInput.value = wpLatestWorkingDate_();
+      wpRenderDateEntryStatus_();
       wpComputeSmartAlerts_();
-    } catch (e) {}
+    } catch (e) {
+      wpToast(e.message || 'Failed to load date-wise production alerts.');
+    }
+  }
+
+  function wpLatestWorkingDate_() {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date()).reduce((result, part) => {
+      result[part.type] = part.value;
+      return result;
+    }, {});
+    const candidate = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day) - 1));
+    if (candidate.getUTCDay() === 5) candidate.setUTCDate(candidate.getUTCDate() - 1);
+    return candidate.toISOString().slice(0, 10);
+  }
+
+  function wpRenderDateEntryStatus_() {
+    const input = document.getElementById('wp-alert-date');
+    const output = document.getElementById('wp-notif-list');
+    if (!input || !output || !input.value) return;
+    const date = input.value;
+    const activeLines = new Set((wpState.allSummary || [])
+      .filter(r => String(r.status || 'Running').toLowerCase() !== 'closed' && wpNormLine(r.line) !== 'NO LINE')
+      .map(r => wpNormLine(r.line)));
+    const lineTotals = new Map([...activeLines].map(line => [line, { input: 0, output: 0, washSend: 0, washReceive: 0, entries: 0 }]));
+    (wpState.allTxCache || []).forEach(tx => {
+      if (String(tx.date || '').slice(0, 10) !== date) return;
+      const line = wpNormLine(tx.lineNo);
+      if (!lineTotals.has(line)) return;
+      const total = lineTotals.get(line);
+      total.entries++;
+      total.input += Number(tx.sewingInput || 0);
+      total.output += Number(tx.sewingOutput || 0);
+      total.washSend += Number(tx.washSend || 0);
+      total.washReceive += Number(tx.washReceive || 0);
+    });
+    const missingStatus = [];
+    const sortedLines = [...lineTotals.keys()].sort(wpNaturalCompare);
+    const rows = sortedLines.map(line => {
+      const total = lineTotals.get(line);
+      const fields = [['Sewing Input', total.input], ['Sewing Output', total.output], ['Wash Send', total.washSend], ['Wash Receive', total.washReceive]];
+      if (fields.some(([, value]) => value <= 0)) missingStatus.push(line);
+      const status = total.entries ? 'Entered Entries' : 'Missing Entry';
+      const fieldHtml = fields.map(([label, value]) => value > 0
+        ? `<span class="wp-badge b-run">${label}: ${wpFmt(value)}</span>`
+        : `<span class="wp-badge b-alert">${label} Missing</span>`).join(' ');
+      return `<tr><td><strong>Line ${wpEsc(line)}</strong></td><td>${status}</td><td>${fieldHtml}</td></tr>`;
+    }).join('');
+    wpState.missingDates = missingStatus.map(line => ({ date, line }));
+    wpComputeSmartAlerts_();
+    if (wpState.activeAlertTab !== 'missing') {
+      wpRenderAlertTab_();
+      const count = document.getElementById('ac-missing');
+      if (count) count.textContent = String(missingStatus.length);
+      return;
+    }
+    const selectedIsFriday = new Date(date + 'T00:00:00Z').getUTCDay() === 5;
+    const note = selectedIsFriday ? '<p class="wp-sub">Friday is normally the weekly off-day; it is shown because this date was explicitly selected.</p>' : '';
+    output.innerHTML = sortedLines.length
+      ? `${note}<div class="wp-table-card"><table class="wp-table"><thead><tr><th>Line</th><th>Entry Status</th><th>Production Quantities</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<div class="wp-notif-ok">No active lines found for ${wpEsc(date)}.</div>`;
+    const count = document.getElementById('ac-missing');
+    if (count) count.textContent = String(missingStatus.length);
   }
 
   function wpSwitchAlertTab(tab) {
@@ -2411,15 +2524,7 @@ table.wp-table tbody tr {
     const tab = wpState.activeAlertTab || 'missing';
 
     if (tab === 'missing') {
-      if (!sa.missing.length) {
-        listEl.innerHTML = '<div class="wp-notif-ok">All working days this month are up to date!</div>';
-      } else {
-        listEl.innerHTML = sa.missing.map(m => `
-          <div class="wp-alert-card warn" style="cursor:default;">
-            <div><strong>${wpEsc(m.date)}</strong> — No production entry found for this working day.</div>
-          </div>
-        `).join('');
-      }
+      wpRenderDateEntryStatus_();
       return;
     }
 
@@ -2446,6 +2551,7 @@ table.wp-table tbody tr {
 
   function wpOpenNotifModal() {
     if (!wpState.user) return wpToast('Please login first to view alerts.');
+    if (!wpHasPermission_('viewAlerts')) return wpToast('You do not have permission to view alerts.');
     wpComputeSmartAlerts_();
     const firstWithCount = ['negative', 'over', 'short', 'missing', 'stale'].find(k => (wpState.smartAlerts[k] || []).length > 0) || 'missing';
     wpSwitchAlertTab(firstWithCount);
@@ -2563,6 +2669,19 @@ table.wp-table tbody tr {
       const cur = sel.value;
       sel.innerHTML = '<option value="">ALL BUYERS</option>' + buyers.map(b => `<option value="${wpEsc(b)}">${wpEsc(b)}</option>`).join('');
       sel.value = cur;
+    }
+    const locSel = document.getElementById('wp-filter-location');
+    if (locSel) {
+      const currentLocation = locSel.value;
+      const locations = new Set(['LKL']);
+      (wpState.allSummary || []).forEach(r => {
+        const location = wpUpper(r.washLocation || '');
+        if (location) locations.add(location);
+      });
+      const sortedLocations = [...locations].filter(location => location !== 'LKL').sort(wpNaturalCompare);
+      locSel.innerHTML = '<option value="">ALL LOCATIONS</option>' +
+        ['LKL', ...sortedLocations].map(location => `<option value="${wpEsc(location)}">${wpEsc(location)}</option>`).join('');
+      locSel.value = [...locSel.options].some(option => option.value === currentLocation) ? currentLocation : '';
     }
   }
 
@@ -2701,13 +2820,17 @@ table.wp-table tbody tr {
     const show = (id, cond) => { const el = document.getElementById(id); if (el) el.style.display = cond ? 'inline-flex' : 'none'; };
 
     show('wp-btn-login', !logged);
-    show('wp-btn-entry', logged);
-    show('wp-fab-entry', logged);
-    show('wp-btn-notif', logged);
+    show('wp-btn-entry', logged && wpHasPermission_('addEntry'));
+    show('wp-fab-entry', logged && wpHasPermission_('addEntry'));
+    show('wp-btn-notif', logged && wpHasPermission_('viewAlerts'));
+    show('wp-btn-export', logged && wpHasPermission_('exportShare'));
+    show('wp-btn-share', logged && wpHasPermission_('exportShare'));
+    show('wp-btn-share-detail', logged && wpHasPermission_('exportShare'));
+    show('wp-btn-share-daily', logged && wpHasPermission_('exportShare'));
     show('wp-acct-wrap', logged);
     show('wp-btn-mypin', logged);
-    show('wp-btn-users', priv);
-    show('wp-btn-audit', priv);
+    show('wp-btn-users', logged && wpHasPermission_('manageUsers'));
+    show('wp-btn-audit', logged && wpHasPermission_('manageUsers'));
     show('wp-btn-logout', logged);
     if (!logged) {
       show('wp-bell-count', false);
@@ -2718,6 +2841,10 @@ table.wp-table tbody tr {
     if (optAdmin) {
       optAdmin.style.display = (wpState.user && wpState.user.role === 'OWNER') ? '' : 'none';
     }
+    const optSubOwner = document.getElementById('opt-role-sub-owner');
+    if (optSubOwner) optSubOwner.style.display = wpState.user && wpState.user.role === 'OWNER' ? '' : 'none';
+    const permissionFieldset = document.getElementById('wp-user-permissions');
+    if (permissionFieldset) permissionFieldset.style.display = wpState.user && wpState.user.role === 'OWNER' ? '' : 'none';
 
     const badge = document.getElementById('wp-user-badge');
     const roleEl = document.getElementById('wp-acct-role');
@@ -2748,7 +2875,7 @@ table.wp-table tbody tr {
         buyer: wpUpper(o.buyer), internalRef: wpUpper(o.internalRef),
         style: wpUpper(o.style), color: wpUpper(o.color),
         line: wpFormatLineNo(o.line), orderQty: Number(o.orderQty || 0),
-        washLocation: wpUpper(o.washLocation || 'IN-HOUSE')
+        washLocation: wpUpper(o.washLocation || 'LKL')
       });
     });
     (wpState.allSummary || []).forEach(r => {
@@ -2758,7 +2885,7 @@ table.wp-table tbody tr {
           buyer: wpUpper(r.buyer), internalRef: wpUpper(r.internalRef),
           style: wpUpper(r.style), color: wpUpper(r.color),
           line: wpFormatLineNo(r.line), orderQty: Number(r.orderQty || 0),
-          washLocation: wpUpper(r.washLocation || 'IN-HOUSE')
+          washLocation: wpUpper(r.washLocation || 'LKL')
         });
       }
     });
@@ -2944,11 +3071,11 @@ table.wp-table tbody tr {
     const sIn = n('e-sew-in'), sOut = n('e-sew-out'), sRej = n('e-sew-rej');
     const sBal = sIn - sOut - sRej;
     const balSew = document.getElementById('bal-sew');
-    if (balSew) balSew.textContent = `Today Line Balance: ${wpFmt(sBal)} (In ${wpFmt(sIn)} - Out ${wpFmt(sOut)} - Rej ${wpFmt(sRej)})`;
+    if (balSew) balSew.textContent = `Today Line Balance: ${wpFmt(sBal)} (Input ${wpFmt(sIn)} - Output ${wpFmt(sOut)} - Reject ${wpFmt(sRej)})`;
     const sumSew = document.getElementById('sum-sew');
     if (sumSew) {
       sumSew.classList.toggle('on', isOn('sew'));
-      sumSew.textContent = isOn('sew') ? `In: ${wpFmt(sIn)} | Out: ${wpFmt(sOut)} | Bal: ${wpFmt(sBal)}` : 'OFF';
+      sumSew.textContent = isOn('sew') ? `Input: ${wpFmt(sIn)} | Output: ${wpFmt(sOut)} | Balance: ${wpFmt(sBal)}` : 'OFF';
     }
 
     const wS = n('e-wash-send'), wR = n('e-wash-rcv');
@@ -2959,7 +3086,7 @@ table.wp-table tbody tr {
     const sumWash = document.getElementById('sum-wash');
     if (sumWash) {
       sumWash.classList.toggle('on', isOn('wash'));
-      sumWash.textContent = isOn('wash') ? `Send: ${wpFmt(wS)} | Rcv: ${wpFmt(wR)}` : 'OFF';
+      sumWash.textContent = isOn('wash') ? `Send: ${wpFmt(wS)} | Receive: ${wpFmt(wR)}` : 'OFF';
     }
 
     const pS = n('e-print-send'), pR = n('e-print-rcv');
@@ -2977,7 +3104,7 @@ table.wp-table tbody tr {
     if (sumPrint) {
       sumPrint.classList.toggle('on', isOn('print'));
       sumPrint.textContent = isOn('print')
-        ? `Send: ${wpFmt(pS)} | ${pDir ? 'Direct Fin' : 'Rcv'}: ${wpFmt(pGot)}`
+        ? `Send: ${wpFmt(pS)} | ${pDir ? 'Direct Fin' : 'Receive'}: ${wpFmt(pGot)}`
         : 'OFF';
     }
 
@@ -2985,15 +3112,15 @@ table.wp-table tbody tr {
     const sumHs = document.getElementById('sum-hs');
     if (sumHs) {
       sumHs.classList.toggle('on', isOn('hs'));
-      sumHs.textContent = isOn('hs') ? `Send: ${wpFmt(hS)} | Rcv: ${wpFmt(hR)}` : 'OFF';
+      sumHs.textContent = isOn('hs') ? `Send: ${wpFmt(hS)} | Receive: ${wpFmt(hR)}` : 'OFF';
     }
 
     const fS = pDir ? pS : n('e-fin-send');
     setReq('req-fin-ch', isOn('fin') && fS > 0 && !pDir);
     const sumFin = document.getElementById('sum-fin');
     if (sumFin) {
-      sumFin.classList.toggle('on', isOn('fin') || pDir);
-      sumFin.textContent = pDir
+      sumFinishingclassList.toggle('on', isOn('fin') || pDir);
+      sumFinishingtextContent = pDir
         ? `Direct: ${wpFmt(fS)} (from Print)`
         : (isOn('fin') ? `Send: ${wpFmt(fS)}` : 'OFF');
     }
@@ -3067,6 +3194,7 @@ table.wp-table tbody tr {
   }
 
   function wpOpenEntry() {
+    if (!wpHasPermission_('addEntry')) return wpToast('You do not have permission to add entries.');
     wpPendingTxPayload = null;
     document.getElementById('e-txid').value = '';
     document.getElementById('wp-entry-title').textContent = 'New Daily Entry';
@@ -3078,7 +3206,7 @@ table.wp-table tbody tr {
       'e-hs-send','e-hs-rcv','e-fin-send','e-fin-ch','e-remarks',
       'no-qty'
     ].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-    document.getElementById('e-wash-loc').value = 'IN-HOUSE';
+    document.getElementById('e-wash-loc').value = 'LKL';
     document.getElementById('e-print-loc').value = 'IN-HOUSE';
     document.getElementById('e-print-direct').checked = false;
     wpToggleDirectFinishing();
@@ -3105,7 +3233,7 @@ table.wp-table tbody tr {
   function wpEditTx(tx) {
     const myName = (wpState.user && wpState.user.name ? String(wpState.user.name).trim().toUpperCase() : '');
     const rowOwner = String((tx && tx.enteredBy) || '').trim().toUpperCase();
-    if (!wpIsPrivileged() && rowOwner !== myName) {
+    if (!wpHasPermission_('editAll') && (!wpHasPermission_('editOwn') || rowOwner !== myName)) {
       return wpToast('You can only edit your own entries.');
     }
     wpCloseDetailModal();
@@ -3126,7 +3254,7 @@ table.wp-table tbody tr {
     wpToggleSection('sew', hasSew);
 
     const hasWash = !!(tx.washSend || tx.washReceive || tx.washPractical || tx.washSendChallan || tx.washReceiveChallan);
-    document.getElementById('e-wash-loc').value = wpUpper(tx.washLocation) || 'IN-HOUSE';
+    document.getElementById('e-wash-loc').value = wpUpper(tx.washLocation) || 'LKL';
     document.getElementById('e-wash-send').value = tx.washSend || 0;
     document.getElementById('e-wash-sch').value = tx.washSendChallan || '';
     document.getElementById('e-wash-rcv').value = tx.washReceive || 0;
@@ -3168,7 +3296,7 @@ table.wp-table tbody tr {
   async function wpSaveNewStyle() {
     const qty = Number(document.getElementById('no-qty').value || 0);
     const washLocEl = document.getElementById('e-wash-loc');
-    const loc = wpUpper(washLocEl ? washLocEl.value : '') || 'IN-HOUSE';
+    const loc = wpUpper(washLocEl ? washLocEl.value : '') || 'LKL';
     const line = wpFormatLineNo(document.getElementById('e-line').value);
     const buyer = wpUpper(document.getElementById('e-buyer').value);
     const ref = wpUpper(document.getElementById('e-ref').value);
@@ -3277,7 +3405,7 @@ table.wp-table tbody tr {
       sewingInput: sewOn ? n('e-sew-in') : 0,
       sewingOutput: sewOn ? n('e-sew-out') : 0,
       sewingReject: sewOn ? n('e-sew-rej') : 0,
-      washLocation: washOn ? (s('e-wash-loc') || 'IN-HOUSE') : '',
+      washLocation: washOn ? (s('e-wash-loc') || 'LKL') : '',
       washSend,
       washSendChallan,
       washReceive,
@@ -3307,7 +3435,7 @@ table.wp-table tbody tr {
       `<b>Style / Color:</b> ${wpEsc(p.style)} | ${wpEsc(p.color)}`
     ];
     if (p.orderQty > 0) lines.push(`<b>Order Qty (New/Updated):</b> ${wpFmt(p.orderQty)}`);
-    if (sewOn) lines.push(`<b>Sewing:</b> In ${wpFmt(p.sewingInput)} | Out ${wpFmt(p.sewingOutput)} | Rej ${wpFmt(p.sewingReject)}`);
+    if (sewOn) lines.push(`<b>Sewing:</b> Input ${wpFmt(p.sewingInput)} | Output ${wpFmt(p.sewingOutput)} | Reject ${wpFmt(p.sewingReject)}`);
     if (washSend > 0) lines.push(`<b>Wash Send:</b> ${wpFmt(washSend)} (Challan: ${wpEsc(washSendChallan)})`);
     if (washReceive > 0) lines.push(`<b>Wash Receive:</b> ${wpFmt(washReceive)} (Challan: ${wpEsc(washReceiveChallan)})`);
     if (printSend > 0) lines.push(`<b>Print Send:</b> ${wpFmt(printSend)} (Challan: ${wpEsc(printSendChallan)})`);
@@ -3382,7 +3510,7 @@ table.wp-table tbody tr {
 
   /* --- Custom Delete Confirmation --- */
   function wpDeleteTx(txId) {
-    if (!wpIsPrivileged()) return wpToast('Only Admin or Owner can delete entries.');
+    if (!wpHasPermission_('deleteEntries')) return wpToast('You do not have permission to delete entries.');
     wpPendingDeleteTxId = txId;
     const msgEl = document.getElementById('wp-del-confirm-msg');
     if (msgEl) {
@@ -3422,25 +3550,25 @@ table.wp-table tbody tr {
    * Prints crisply in both Color and Black & White
    * ===================================================== */
   const PORTAL_XL = {
-    HEADER_DARK:   'FF2F5597', // Unified Medium Blue
-    HEADER_MAIN:   'FF2F5597', // Unified Medium Blue
-    HEADER_BLUE:   'FF2F5597', // Unified Medium Blue
-    ACCENT:        'FF2F5597', // Unified Medium Blue
-    ACCENT_INDIGO: 'FF2F5597', // Unified Medium Blue
-    COL_HDR_BG:    'FFD9E2F3', // Light Blue-Gray Column Header (Dark Navy text)
+    HEADER_DARK:   'FF336699', // Soft medium steel blue
+    HEADER_MAIN:   'FF336699', // Soft medium steel blue
+    HEADER_BLUE:   'FF336699',
+    ACCENT:        'FF336699',
+    ACCENT_INDIGO: 'FF336699',
+    COL_HDR_BG:    'FFDBEAFE', // Light blue sub-header
     COL_HDR_TEXT:  'FF334155', // Dark Slate text for Column Headers
     GROUP_BG:      'FFEDF2F7', // Calm Cool Slate Group Header (Dark Navy text)
     GROUP_TEXT:    'FF334155', // Dark Slate bold text for Group Header
     SOFT_BG:       'FFE9EFF7', // Soft Pearl Blue Subtotal Row (clean & subtle)
     SOFT_TEXT:     'FF334155', // Dark Slate bold text for Subtotal
     META_BG:       'FFF4F6F9', // Clean Ice Gray Meta / Subtitle bar
-    GRAND_BG:      'FF2F5597', // Unified Medium Blue Grand Total
+    GRAND_BG:      'FF336699', // Matching steel blue total
     ROW_ALT:       'FFFAFBFC', // Barely-there crisp zebra stripe
     WHITE:         'FFFFFFFF',
     TEXT_DARK:     'FF1E293B',
     TEXT_MUTED:    'FF64748B',
     BORDER:        'FFCBD5E1',
-    BORDER_STRONG: 'FF475569',
+    BORDER_STRONG: 'FF94A3B8',
     DANGER:        'FFB91C1C',
     DANGER_BG:     'FFFDECEC',
     SUCCESS:       'FF047857'
@@ -3491,6 +3619,7 @@ table.wp-table tbody tr {
     document.getElementById('wp-filter-buyer').value = '';
     document.getElementById('wp-filter-status').value = 'Running';
     document.getElementById('wp-filter-proc').value = '';
+    document.getElementById('wp-filter-location').value = '';
     wpSetChip('all');
   }
 
@@ -3612,7 +3741,7 @@ table.wp-table tbody tr {
     const tot = reg + dir;
     let sub = '';
     if (reg > 0 && dir > 0) {
-      sub = `<span class="wp-sub">Reg: ${wpFmt(reg)} • Dir: ${wpFmt(dir)}</span>`;
+      sub = `<span class="wp-sub">Regular: ${wpFmt(reg)} • Direct: ${wpFmt(dir)}</span>`;
     } else if (dir > 0) {
       sub = `<span class="wp-sub ${isGrand ? '' : 'wp-dir-sub'}">Direct: ${wpFmt(dir)}</span>`;
     } else if (reg > 0) {
@@ -3652,12 +3781,12 @@ table.wp-table tbody tr {
     el.innerHTML = `
       <div class="wp-kpi"><div class="wp-kpi-label">${wpEsc(countLabel || 'Styles')}</div><div class="wp-kpi-val">${wpFmt(agg.count)}</div></div>
       <div class="wp-kpi c-blue"><div class="wp-kpi-label">Order Qty</div><div class="wp-kpi-val">${wpFmt(agg.orderQty)}</div></div>
-      <div class="wp-kpi ${sBalCls}"><div class="wp-kpi-label">Sewing / Line Bal</div><div class="wp-kpi-val">${wpFmt(agg.sewBal)}</div><div class="wp-sub">In ${wpFmt(agg.sIn)} • Out ${wpFmt(agg.sOut)} • Rej ${wpFmt(agg.sRej)}</div></div>
-      <div class="wp-kpi"><div class="wp-kpi-label">Wash Send / Rcv</div><div class="wp-kpi-val">${wpFmt(agg.wSend)} / ${wpFmt(agg.wRcv)}</div></div>
+      <div class="wp-kpi ${sBalCls}">      <div class="wp-kpi-label">Sewing / Line Balance</div><div class="wp-kpi-val">${wpFmt(agg.sewBal)}</div><div class="wp-sub">Input ${wpFmt(agg.sIn)} • Output ${wpFmt(agg.sOut)} • Reject ${wpFmt(agg.sRej)}</div></div>
+      <div class="wp-kpi"><div class="wp-kpi-label">Wash Send / Receive</div><div class="wp-kpi-val">${wpFmt(agg.wSend)} / ${wpFmt(agg.wRcv)}</div></div>
       <div class="wp-kpi ${wBalCls}"><div class="wp-kpi-label">Wash Balance</div><div class="wp-kpi-val">${wpFmt(agg.wBal)}</div></div>
       <div class="wp-kpi c-teal"><div class="wp-kpi-label">Print Send / Receive+Direct</div><div class="wp-kpi-val">${wpFmt(agg.pSend)} / ${wpFmt(agg.pGot)}</div></div>
-      <div class="wp-kpi ${pBalCls}"><div class="wp-kpi-label">Print Balance</div><div class="wp-kpi-val">${wpFmt(agg.pBal)}</div>${agg.pDir > 0 ? `<div class="wp-sub wp-dir-sub">Dir: ${wpFmt(agg.pDir)}</div>` : ''}</div>
-      <div class="wp-kpi c-warn"><div class="wp-kpi-label">Finishing Send</div><div class="wp-kpi-val">${wpFmt(agg.finTot)}</div>${agg.finDir > 0 && agg.finReg > 0 ? `<div class="wp-sub">Reg ${wpFmt(agg.finReg)} • Dir ${wpFmt(agg.finDir)}</div>` : ''}</div>
+      <div class="wp-kpi ${pBalCls}"><div class="wp-kpi-label">Print Balance</div><div class="wp-kpi-val">${wpFmt(agg.pBal)}</div>${agg.pDir > 0 ? `<div class="wp-sub wp-dir-sub">Direct: ${wpFmt(agg.pDir)}</div>` : ''}</div>
+      <div class="wp-kpi c-warn"><div class="wp-kpi-label">Finishing Send</div><div class="wp-kpi-val">${wpFmt(agg.finTot)}</div>${agg.finDir > 0 && agg.finReg > 0 ? `<div class="wp-sub">Regular ${wpFmt(agg.finReg)} • Direct ${wpFmt(agg.finDir)}</div>` : ''}</div>
       <div class="wp-kpi ${shCls}"><div class="wp-kpi-label">Short / Excess</div><div class="wp-kpi-val">${wpFmtDiff(agg.shortTotal)}</div></div>
       <div class="wp-kpi ${flBalCls}"><div class="wp-kpi-label">Floor Balance</div><div class="wp-kpi-val">${wpFmt(agg.floorBal)}</div></div>
     `;
@@ -3721,6 +3850,7 @@ table.wp-table tbody tr {
     const bsStatus = document.getElementById('wp-bs-status').value;
     document.getElementById('wp-search').value = '';
     document.getElementById('wp-filter-proc').value = '';
+    document.getElementById('wp-filter-location').value = '';
     document.getElementById('wp-filter-buyer').value = buyer;
     document.getElementById('wp-filter-status').value = bsStatus;
     wpState.activeChip = 'all';
@@ -3752,11 +3882,13 @@ table.wp-table tbody tr {
     const hasBuyer = document.getElementById('wp-filter-buyer').value !== '';
     const fStatus = document.getElementById('wp-filter-status').value;
     const fProc = document.getElementById('wp-filter-proc').value;
+    const fLocation = wpUpper(document.getElementById('wp-filter-location').value);
     const chip = wpState.activeChip || 'all';
 
     let rows = (wpState.allSummary || []).filter(r => {
       if (hasBuyer && wpNormBuyerKey(r.buyer) !== fBuyer) return false;
       if (fStatus && String(r.status || '').toLowerCase() !== fStatus.toLowerCase()) return false;
+      if (fLocation && wpUpper(r.washLocation || 'LKL') !== fLocation) return false;
       if (fProc === 'wash' && !(r.washSend > 0 || r.washReceive > 0)) return false;
       if (fProc === 'print' && !(r.printSend > 0 || r.printReceive > 0)) return false;
       if (fProc === 'heat' && !(r.heatSealSend > 0 || r.heatSealReceive > 0)) return false;
@@ -3823,16 +3955,16 @@ table.wp-table tbody tr {
           </td>
           <td>
             <strong>${wpFmt(m.sIn)}</strong> / <strong>${wpFmt(m.sOut)}</strong> / <span class="${m.sRej > 0 ? 'wp-neg' : ''}">${wpFmt(m.sRej)}</span>
-            <span class="wp-sub">Bal: ${wpFmtBal_(m.sewBal)}</span>
+            <span class="wp-sub">Balance: ${wpFmtBal_(m.sewBal)}</span>
           </td>
           <td>
             <strong>${wpFmt(m.wSend)}</strong> / <strong>${wpFmt(m.wRcv)}</strong>
-            <span class="wp-sub">Bal: ${wpFmtBal_(m.wBal)}</span>
+            <span class="wp-sub">Balance: ${wpFmtBal_(m.wBal)}</span>
             ${wpPctBlock(m.wSend, m.wRcv)}
           </td>
           <td>
             <strong>${wpFmt(m.pSend)}</strong> / <strong>${wpFmt(m.pGot)}</strong>
-            <span class="wp-sub">Bal: ${wpFmtBal_(m.pBal)}${m.pDir > 0 ? ` <span class="wp-dir-sub">(Dir: ${wpFmt(m.pDir)})</span>` : ''}</span>
+            <span class="wp-sub">Balance: ${wpFmtBal_(m.pBal)}${m.pDir > 0 ? ` <span class="wp-dir-sub">(Direct: ${wpFmt(m.pDir)})</span>` : ''}</span>
             ${wpPctBlock(m.pSend, m.pGot)}
           </td>
           <td>${wpFmtFinCell_(m.finReg, m.finDir)}</td>
@@ -3854,11 +3986,11 @@ table.wp-table tbody tr {
           <div class="wp-card-meta">Ref: <strong>${wpEsc(r.internalRef)}</strong> • Color: <strong>${wpEsc(r.color)}</strong> • Line: <strong>${wpEsc(wpNormLine(r.line))}</strong></div>
           <div class="wp-card-stats">
             <div class="wp-stat-box"><span class="wp-stat-k">Sewing Balance</span><span class="wp-stat-v">${wpFmtBal_(m.sewBal)}</span></div>
-            <div class="wp-stat-box"><span class="wp-stat-k">Wash S/R</span><span class="wp-stat-v">${wpFmt(m.wSend)}/${wpFmt(m.wRcv)}</span></div>
+            <div class="wp-stat-box"><span class="wp-stat-k">Wash Send / Receive</span><span class="wp-stat-v">${wpFmt(m.wSend)}/${wpFmt(m.wRcv)}</span></div>
             <div class="wp-stat-box"><span class="wp-stat-k">Wash Balance</span><span class="wp-stat-v">${wpFmtBal_(m.wBal)}</span></div>
             <div class="wp-stat-box"><span class="wp-stat-k">Print Balance</span><span class="wp-stat-v">${wpFmtBal_(m.pBal)}</span></div>
             <div class="wp-stat-box"><span class="wp-stat-k">Finishing</span><span class="wp-stat-v">${wpFmt(m.finTot)}</span></div>
-            <div class="wp-stat-box"><span class="wp-stat-k">Floor Bal</span><span class="wp-stat-v">${wpFmtBal_(m.floorBal)}</span></div>
+            <div class="wp-stat-box"><span class="wp-stat-k">Floor Balance</span><span class="wp-stat-v">${wpFmtBal_(m.floorBal)}</span></div>
           </div>
         </div>
       `;
@@ -3936,16 +4068,16 @@ table.wp-table tbody tr {
             <td><strong>${wpFmt(m.orderQty)}</strong></td>
             <td>
               <strong>${wpFmt(m.sIn)}</strong> / <strong>${wpFmt(m.sOut)}</strong> / <span class="${m.sRej > 0 ? 'wp-neg' : ''}">${wpFmt(m.sRej)}</span>
-              <span class="wp-sub">Bal: ${wpFmtBal_(m.sewBal)}</span>
+              <span class="wp-sub">Balance: ${wpFmtBal_(m.sewBal)}</span>
             </td>
             <td>
               <strong>${wpFmt(m.wSend)}</strong> / <strong>${wpFmt(m.wRcv)}</strong>
-              <span class="wp-sub">Bal: ${wpFmtBal_(m.wBal)}</span>
+              <span class="wp-sub">Balance: ${wpFmtBal_(m.wBal)}</span>
               ${wpPctBlock(m.wSend, m.wRcv)}
             </td>
             <td>
               <strong>${wpFmt(m.pSend)}</strong> / <strong>${wpFmt(m.pGot)}</strong>
-              <span class="wp-sub">Bal: ${wpFmtBal_(m.pBal)}${m.pDir > 0 ? ` <span class="wp-dir-sub">(Dir: ${wpFmt(m.pDir)})</span>` : ''}</span>
+              <span class="wp-sub">Balance: ${wpFmtBal_(m.pBal)}${m.pDir > 0 ? ` <span class="wp-dir-sub">(Direct: ${wpFmt(m.pDir)})</span>` : ''}</span>
               ${wpPctBlock(m.pSend, m.pGot)}
             </td>
             <td>${wpFmtFinCell_(m.finReg, m.finDir)}</td>
@@ -3962,16 +4094,16 @@ table.wp-table tbody tr {
           <td>${wpFmt(sub.orderQty)}</td>
           <td>
             ${wpFmt(sub.sIn)} / ${wpFmt(sub.sOut)} / ${wpFmt(sub.sRej)}
-            <span class="wp-sub">Bal: ${wpFmtBal_(sub.sewBal)}</span>
+            <span class="wp-sub">Balance: ${wpFmtBal_(sub.sewBal)}</span>
           </td>
           <td>
             ${wpFmt(sub.wSend)} / ${wpFmt(sub.wRcv)}
-            <span class="wp-sub">Bal: ${wpFmtBal_(sub.wBal)}</span>
+            <span class="wp-sub">Balance: ${wpFmtBal_(sub.wBal)}</span>
             ${wpPctBlock(sub.wSend, sub.wRcv)}
           </td>
           <td>
             ${wpFmt(sub.pSend)} / ${wpFmt(sub.pGot)}
-            <span class="wp-sub">Bal: ${wpFmtBal_(sub.pBal)}${sub.pDir > 0 ? ` <span class="wp-dir-sub">(Dir: ${wpFmt(sub.pDir)})</span>` : ''}</span>
+            <span class="wp-sub">Balance: ${wpFmtBal_(sub.pBal)}${sub.pDir > 0 ? ` <span class="wp-dir-sub">(Direct: ${wpFmt(sub.pDir)})</span>` : ''}</span>
             ${wpPctBlock(sub.pSend, sub.pGot)}
           </td>
           <td>${wpFmtFinCell_(sub.finReg, sub.finDir)}</td>
@@ -3988,16 +4120,16 @@ table.wp-table tbody tr {
         <td>${wpFmt(grand.orderQty)}</td>
         <td>
           ${wpFmt(grand.sIn)} / ${wpFmt(grand.sOut)} / ${wpFmt(grand.sRej)}
-          <span class="wp-sub">Bal: ${wpFmtBal_(grand.sewBal, true)}</span>
+          <span class="wp-sub">Balance: ${wpFmtBal_(grand.sewBal, true)}</span>
         </td>
         <td>
           ${wpFmt(grand.wSend)} / ${wpFmt(grand.wRcv)}
-          <span class="wp-sub">Bal: ${wpFmtBal_(grand.wBal, true)}</span>
+          <span class="wp-sub">Balance: ${wpFmtBal_(grand.wBal, true)}</span>
           ${wpPctBlock(grand.wSend, grand.wRcv)}
         </td>
         <td>
           ${wpFmt(grand.pSend)} / ${wpFmt(grand.pGot)}
-          <span class="wp-sub">Bal: ${wpFmtBal_(grand.pBal, true)}${grand.pDir > 0 ? ` (Dir: ${wpFmt(grand.pDir)})` : ''}</span>
+          <span class="wp-sub">Balance: ${wpFmtBal_(grand.pBal, true)}${grand.pDir > 0 ? ` (Direct: ${wpFmt(grand.pDir)})` : ''}</span>
           ${wpPctBlock(grand.pSend, grand.pGot)}
         </td>
         <td>${wpFmtFinCell_(grand.finReg, grand.finDir, true)}</td>
@@ -4094,16 +4226,16 @@ table.wp-table tbody tr {
             <td><strong>${wpFmt(m.orderQty)}</strong></td>
             <td>
               <strong>${wpFmt(m.sIn)}</strong> / <strong>${wpFmt(m.sOut)}</strong> / <span class="${m.sRej > 0 ? 'wp-neg' : ''}">${wpFmt(m.sRej)}</span>
-              <span class="wp-sub">Bal: ${wpFmtBal_(m.sewBal)}</span>
+              <span class="wp-sub">Balance: ${wpFmtBal_(m.sewBal)}</span>
             </td>
             <td>
               <strong>${wpFmt(m.wSend)}</strong> / <strong>${wpFmt(m.wRcv)}</strong>
-              <span class="wp-sub">Bal: ${wpFmtBal_(m.wBal)}</span>
+              <span class="wp-sub">Balance: ${wpFmtBal_(m.wBal)}</span>
               ${wpPctBlock(m.wSend, m.wRcv)}
             </td>
             <td>
               <strong>${wpFmt(m.pSend)}</strong> / <strong>${wpFmt(m.pGot)}</strong>
-              <span class="wp-sub">Bal: ${wpFmtBal_(m.pBal)}${m.pDir > 0 ? ` <span class="wp-dir-sub">(Dir: ${wpFmt(m.pDir)})</span>` : ''}</span>
+              <span class="wp-sub">Balance: ${wpFmtBal_(m.pBal)}${m.pDir > 0 ? ` <span class="wp-dir-sub">(Direct: ${wpFmt(m.pDir)})</span>` : ''}</span>
               ${wpPctBlock(m.pSend, m.pGot)}
             </td>
             <td>${wpFmtFinCell_(m.finReg, m.finDir)}</td>
@@ -4120,16 +4252,16 @@ table.wp-table tbody tr {
           <td>${wpFmt(sub.orderQty)}</td>
           <td>
             ${wpFmt(sub.sIn)} / ${wpFmt(sub.sOut)} / ${wpFmt(sub.sRej)}
-            <span class="wp-sub">Bal: ${wpFmtBal_(sub.sewBal)}</span>
+            <span class="wp-sub">Balance: ${wpFmtBal_(sub.sewBal)}</span>
           </td>
           <td>
             ${wpFmt(sub.wSend)} / ${wpFmt(sub.wRcv)}
-            <span class="wp-sub">Bal: ${wpFmtBal_(sub.wBal)}</span>
+            <span class="wp-sub">Balance: ${wpFmtBal_(sub.wBal)}</span>
             ${wpPctBlock(sub.wSend, sub.wRcv)}
           </td>
           <td>
             ${wpFmt(sub.pSend)} / ${wpFmt(sub.pGot)}
-            <span class="wp-sub">Bal: ${wpFmtBal_(sub.pBal)}${sub.pDir > 0 ? ` <span class="wp-dir-sub">(Dir: ${wpFmt(sub.pDir)})</span>` : ''}</span>
+            <span class="wp-sub">Balance: ${wpFmtBal_(sub.pBal)}${sub.pDir > 0 ? ` <span class="wp-dir-sub">(Direct: ${wpFmt(sub.pDir)})</span>` : ''}</span>
             ${wpPctBlock(sub.pSend, sub.pGot)}
           </td>
           <td>${wpFmtFinCell_(sub.finReg, sub.finDir)}</td>
@@ -4146,16 +4278,16 @@ table.wp-table tbody tr {
         <td>${wpFmt(grand.orderQty)}</td>
         <td>
           ${wpFmt(grand.sIn)} / ${wpFmt(grand.sOut)} / ${wpFmt(grand.sRej)}
-          <span class="wp-sub">Bal: ${wpFmtBal_(grand.sewBal, true)}</span>
+          <span class="wp-sub">Balance: ${wpFmtBal_(grand.sewBal, true)}</span>
         </td>
         <td>
           ${wpFmt(grand.wSend)} / ${wpFmt(grand.wRcv)}
-          <span class="wp-sub">Bal: ${wpFmtBal_(grand.wBal, true)}</span>
+          <span class="wp-sub">Balance: ${wpFmtBal_(grand.wBal, true)}</span>
           ${wpPctBlock(grand.wSend, grand.wRcv)}
         </td>
         <td>
           ${wpFmt(grand.pSend)} / ${wpFmt(grand.pGot)}
-          <span class="wp-sub">Bal: ${wpFmtBal_(grand.pBal, true)}${grand.pDir > 0 ? ` (Dir: ${wpFmt(grand.pDir)})` : ''}</span>
+          <span class="wp-sub">Balance: ${wpFmtBal_(grand.pBal, true)}${grand.pDir > 0 ? ` (Direct: ${wpFmt(grand.pDir)})` : ''}</span>
           ${wpPctBlock(grand.pSend, grand.pGot)}
         </td>
         <td>${wpFmtFinCell_(grand.finReg, grand.finDir, true)}</td>
@@ -4236,7 +4368,7 @@ table.wp-table tbody tr {
     const fFrom = document.getElementById('d-from').value;
     const q = wpUpper(document.getElementById('d-search').value);
     const logged = !!wpState.user;
-    const canDel = wpIsPrivileged();
+    const canDel = wpHasPermission_('deleteEntries');
 
     const txs = (wpState.detailTxs || []).filter(t => {
       if (fLine && wpNormLine(t.lineNo) !== fLine) return false;
@@ -4271,12 +4403,12 @@ table.wp-table tbody tr {
     const floorBal = wR - (pS + fReg);
 
     document.getElementById('wp-detail-kpis').innerHTML = `
-      <div class="wp-kpi ${lineBal < 0 ? 'c-danger' : 'c-blue'}"><div class="wp-kpi-label">Sewing / Line Bal</div><div class="wp-kpi-val">${wpFmt(lineBal)}</div><div class="wp-sub">In ${wpFmt(sIn)} • Out ${wpFmt(sOut)} • Rej ${wpFmt(sRej)}</div></div>
-      <div class="wp-kpi"><div class="wp-kpi-label">Wash Send / Rcv</div><div class="wp-kpi-val">${wpFmt(wS)} / ${wpFmt(wR)}</div></div>
+      <div class="wp-kpi ${lineBal < 0 ? 'c-danger' : 'c-blue'}">      <div class="wp-kpi-label">Sewing / Line Balance</div><div class="wp-kpi-val">${wpFmt(lineBal)}</div><div class="wp-sub">Input ${wpFmt(sIn)} • Output ${wpFmt(sOut)} • Reject ${wpFmt(sRej)}</div></div>
+      <div class="wp-kpi"><div class="wp-kpi-label">Wash Send / Receive</div><div class="wp-kpi-val">${wpFmt(wS)} / ${wpFmt(wR)}</div></div>
       <div class="wp-kpi ${washBal < 0 ? 'c-danger' : 'c-warn'}"><div class="wp-kpi-label">Wash Balance</div><div class="wp-kpi-val">${wpFmt(washBal)}</div></div>
       <div class="wp-kpi c-teal"><div class="wp-kpi-label">Print Send / Receive+Direct</div><div class="wp-kpi-val">${wpFmt(pS)} / ${wpFmt(printGot)}</div></div>
-      <div class="wp-kpi ${printBal < 0 ? 'c-danger' : 'c-teal'}"><div class="wp-kpi-label">Print Balance</div><div class="wp-kpi-val">${wpFmt(printBal)}</div>${pDir > 0 ? `<div class="wp-sub wp-dir-sub">Dir: ${wpFmt(pDir)}</div>` : ''}</div>
-      <div class="wp-kpi c-warn"><div class="wp-kpi-label">Finishing / HS</div><div class="wp-kpi-val">${wpFmt(fS)}</div><div class="wp-sub">${fDir > 0 ? `Reg ${wpFmt(fReg)} • Dir ${wpFmt(fDir)}` : `HS ${wpFmt(hS)}/${wpFmt(hR)}`}</div></div>
+      <div class="wp-kpi ${printBal < 0 ? 'c-danger' : 'c-teal'}"><div class="wp-kpi-label">Print Balance</div><div class="wp-kpi-val">${wpFmt(printBal)}</div>${pDir > 0 ? `<div class="wp-sub wp-dir-sub">Direct: ${wpFmt(pDir)}</div>` : ''}</div>
+      <div class="wp-kpi c-warn"><div class="wp-kpi-label">Finishing / Heat Seal</div><div class="wp-kpi-val">${wpFmt(fS)}</div><div class="wp-sub">${fDir > 0 ? `Regular ${wpFmt(fReg)} • Direct ${wpFmt(fDir)}` : `HS ${wpFmt(hS)}/${wpFmt(hR)}`}</div></div>
       <div class="wp-kpi ${totSh < 0 ? 'c-danger' : ''}"><div class="wp-kpi-label">Short / Excess</div><div class="wp-kpi-val">${wpFmtDiff(totSh)}</div></div>
       <div class="wp-kpi ${floorBal < 0 ? 'c-danger' : 'c-blue'}"><div class="wp-kpi-label">Floor Balance</div><div class="wp-kpi-val">${wpFmt(floorBal)}</div></div>
     `;
@@ -4292,10 +4424,10 @@ table.wp-table tbody tr {
         <thead>
           <tr>
             <th>Date</th><th>Line</th>
-            <th>Sew I/O/R</th>
-            <th>Wash Location</th><th>Wash Send (Challan)</th><th>Wash Receive (Challan)</th><th>Wash Short/Excess</th>
-            <th>Print Location</th><th>Print Send (Challan)</th><th>Print Receive (Challan)</th><th>Print Short/Excess</th>
-            <th>HS S/R</th><th>Fin Send (Ch)</th><th>Remarks</th>
+            <th>Sewing Input / Output / Reject</th>
+            <th>Wash Location</th><th>Wash Send (Challan)</th><th>Wash Receive (Challan)</th><th>Wash Short / Excesscess</th>
+            <th>Print Location</th><th>Print Send (Challan)</th><th>Print Receive (Challan)</th><th>Print Short / Excesscess</th>
+            <th>Heat Seal Send / Receive</th><th>Finishing Send (Ch)</th><th>Remarks</th>
             ${logged ? '<th>By</th><th>Act</th>' : ''}
           </tr>
         </thead>
@@ -4319,7 +4451,7 @@ table.wp-table tbody tr {
               ${logged ? `
                 <td style="white-space:nowrap;">${wpEsc(t.enteredBy || '')}${t.updatedBy ? `<span class="wp-sub">Upd: ${wpEsc(t.updatedBy)}</span>` : ''}</td>
                 <td style="white-space:nowrap;">
-                  <button class="wp-btn wp-btn-info wp-btn-sm" onclick='wpEditTx(${wpEsc(JSON.stringify(t))})' title="Edit"><i class="fa-solid fa-pen"></i></button>
+                  ${(wpHasPermission_('editAll') || (wpHasPermission_('editOwn') && String(t.enteredBy || '').toUpperCase() === String(wpState.user.name || '').toUpperCase())) ? `<button class="wp-btn wp-btn-info wp-btn-sm" onclick='wpEditTx(${wpEsc(JSON.stringify(t))})' title="Edit"><i class="fa-solid fa-pen"></i></button>` : ''}
                   ${canDel ? `<button class="wp-btn wp-btn-danger wp-btn-sm" onclick="wpDeleteTx('${wpEsc(t.txId)}')" title="Delete"><i class="fa-solid fa-trash"></i></button>` : ''}
                 </td>` : ''}
             </tr>
@@ -4378,14 +4510,14 @@ table.wp-table tbody tr {
         </div>
         <div class="wp-kpis">
           <div class="wp-kpi c-blue"><div class="wp-kpi-label">Sewing I/O/R</div><div class="wp-kpi-val">${wpFmt(res.sewingInput)}/${wpFmt(res.sewingOutput)}/${wpFmt(res.sewingReject)}</div></div>
-          <div class="wp-kpi"><div class="wp-kpi-label">Wash S/R</div><div class="wp-kpi-val">${wpFmt(res.washSend)} / ${wpFmt(res.washReceive)}</div></div>
-          <div class="wp-kpi c-teal"><div class="wp-kpi-label">Print S/R+Dir</div><div class="wp-kpi-val">${wpFmt(res.printSend)} / ${wpFmt(res.printReceive + res.printDirect)}</div></div>
-          <div class="wp-kpi c-warn"><div class="wp-kpi-label">HS / Fin Send</div><div class="wp-kpi-val">${wpFmt(res.heatSealSend)}/${wpFmt(res.heatSealReceive)} • ${wpFmt(res.finishingSend)}</div></div>
+          <div class="wp-kpi"><div class="wp-kpi-label">Wash Send / Receive</div><div class="wp-kpi-val">${wpFmt(res.washSend)} / ${wpFmt(res.washReceive)}</div></div>
+          <div class="wp-kpi c-teal"><div class="wp-kpi-label">Print Send / Receive+Direct</div><div class="wp-kpi-val">${wpFmt(res.printSend)} / ${wpFmt(res.printReceive + res.printDirect)}</div></div>
+          <div class="wp-kpi c-warn"><div class="wp-kpi-label">HS / Finishing Send</div><div class="wp-kpi-val">${wpFmt(res.heatSealSend)}/${wpFmt(res.heatSealReceive)} • ${wpFmt(res.finishingSend)}</div></div>
         </div>
         ${txs.length ? `
           <div class="wp-table-card">
             <table class="wp-table" style="font-size:11px;">
-              <thead><tr><th>Buyer / Ref</th><th>Style / Color</th><th>Line</th><th>Sew I/O/R</th><th>Wash S/R</th><th>Print S/R</th><th>HS S/R</th><th>Fin Send</th><th>Short/Ex</th></tr></thead>
+              <thead><tr><th>Buyer / Ref</th><th>Style / Color</th><th>Line</th><th>Sewing Input / Output / Reject</th><th>Wash Send / Receive</th><th>Print Send / Receive</th><th>Heat Seal Send / Receive</th><th>Finishing Send</th><th>Short / Excess</th></tr></thead>
               <tbody>
                 ${txs.map(t => `
                   <tr>
@@ -4410,21 +4542,23 @@ table.wp-table tbody tr {
     }
   }
 
-  function wpShareDailyText() {
+  async function wpShareDailyText() {
+    if (!await wpAuthorizePermission_('exportShare')) return;
     const r = wpState.dailyData;
     if (!r) return;
     const msg = `*Daily Production Report (${r.date})*\n` +
       `Entries: ${r.entriesCount}\n` +
-      `Sewing: In ${wpFmt(r.sewingInput)} / Out ${wpFmt(r.sewingOutput)} / Rej ${wpFmt(r.sewingReject)}\n` +
-      `Wash: Send ${wpFmt(r.washSend)} / Rcv ${wpFmt(r.washReceive)}\n` +
+      `Sewing: Input ${wpFmt(r.sewingInput)} / Output ${wpFmt(r.sewingOutput)} / Reject ${wpFmt(r.sewingReject)}\n` +
+      `Wash: Send ${wpFmt(r.washSend)} / Receive ${wpFmt(r.washReceive)}\n` +
       `Print: Send ${wpFmt(r.printSend)} / Receive+Direct ${wpFmt(r.printReceive + r.printDirect)}\n` +
-      `Heat Seal: Send ${wpFmt(r.heatSealSend)} / Rcv ${wpFmt(r.heatSealReceive)}\n` +
+      `Heat Seal: Send ${wpFmt(r.heatSealSend)} / Receive ${wpFmt(r.heatSealReceive)}\n` +
       `Finishing Send: ${wpFmt(r.finishingSend)}\n` +
-      `Short/Excess: ${wpFmtDiff(r.shortTotal)}`;
+      `Short / Excesscess: ${wpFmtDiff(r.shortTotal)}`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   }
 
   async function wpOpenUsers() {
+    if (!wpHasPermission_('manageUsers')) return wpToast('You do not have permission to manage users.');
     wpOpenModal('wp-modal-users');
     const listEl = document.getElementById('wp-users-list');
     if (listEl) listEl.innerHTML = '<div style="padding:22px; text-align:center; color:#475569; font-weight:700;"><span class="wp-inline-spin"></span>Loading users...</div>';
@@ -4443,9 +4577,10 @@ table.wp-table tbody tr {
             ${(res.users || []).map(u => {
               const targetIsOwner = u.role === 'OWNER';
               const targetIsAdmin = u.role === 'ADMIN';
+              const targetIsElevated = targetIsAdmin || u.role === 'SUB_OWNER';
               const isSelf = String(u.userId || '').toUpperCase() === myId;
-              const canChangePin = isSelf || (targetIsOwner ? isOwner : (targetIsAdmin ? isOwner : true));
-              const canManage = !targetIsOwner && (targetIsAdmin ? isOwner : true);
+              const canChangePin = isSelf || (targetIsOwner || targetIsElevated ? isOwner : true);
+              const canManage = !targetIsOwner && (targetIsElevated ? isOwner : true);
               return `
                 <tr>
                   <td><strong>${wpEsc(wpUpper(u.name))}</strong>${isSelf ? ' <span class="wp-sub">(YOU)</span>' : ''}</td>
@@ -4456,6 +4591,7 @@ table.wp-table tbody tr {
                     ${canChangePin ? `<button class="wp-btn wp-btn-warn wp-btn-sm" onclick="wpPromptChangePin('${wpEsc(u.userId)}','${wpEsc(wpUpper(u.name))}',${isSelf ? 'true' : 'false'})">PIN</button>` : '<span style="font-size:11px; color:#64748b;">Protected</span>'}
                     ${canManage ? `
                       <button class="wp-btn wp-btn-light wp-btn-sm" onclick="wpToggleUser('${wpEsc(u.userId)}','${wpEsc(u.status)}')">${u.status === 'Active' ? 'Disable' : 'Enable'}</button>
+                      ${isOwner ? `<button class="wp-btn wp-btn-info wp-btn-sm" onclick='wpEditUserPermissions_(${wpEsc(JSON.stringify(u))})'>Permissions</button>` : ''}
                       <button class="wp-btn wp-btn-danger wp-btn-sm" onclick="wpDeleteUser('${wpEsc(u.userId)}','${wpEsc(u.name)}')" title="Delete"><i class="fa-solid fa-trash"></i></button>
                     ` : ''}
                   </td>
@@ -4469,15 +4605,73 @@ table.wp-table tbody tr {
   }
 
   async function wpAddUser() {
+    if (!wpHasPermission_('manageUsers')) return wpToast('You do not have permission to manage users.');
     const name = wpUpper(document.getElementById('u-name').value);
     const newPin = document.getElementById('u-pin').value.trim();
-    if (!name || newPin.length < 4) return wpToast('Enter name and at least 4-digit PIN.');
-    const res = await runServer('apiAddUser', wpState.pin, { name, newPin, role: document.getElementById('u-role').value });
+    const editId = document.getElementById('u-edit-id').value;
+    if (!editId && (!name || newPin.length < 4)) return wpToast('Enter name and at least 4-digit PIN.');
+    const permissions = wpGetUserPermissionForm_();
+    const res = editId
+      ? await runServer('apiUpdateUser', wpState.pin, { userId: editId, permissions })
+      : await runServer('apiAddUser', wpState.pin, { name, newPin, role: document.getElementById('u-role').value, permissions });
     if (!res || !res.ok) return wpToast((res && res.error) || 'Failed to add user.');
-    wpToast(res.message || 'User added successfully.');
+    wpToast(res.message || (editId ? 'User permissions updated.' : 'User added successfully.'));
     document.getElementById('u-name').value = '';
     document.getElementById('u-pin').value = '';
+    document.getElementById('u-edit-id').value = '';
+    wpResetUserEditor_();
     wpOpenUsers();
+  }
+
+  function wpGetUserPermissionForm_() {
+    return {
+      addEntry: document.getElementById('u-perm-add').checked,
+      editOwn: document.getElementById('u-perm-edit-own').checked,
+      editAll: document.getElementById('u-perm-edit-all').checked,
+      deleteEntries: document.getElementById('u-perm-delete').checked,
+      exportShare: document.getElementById('u-perm-export').checked,
+      viewAlerts: document.getElementById('u-perm-alerts').checked,
+      manageUsers: document.getElementById('u-perm-manage').checked
+    };
+  }
+
+  function wpSetPermissionDefaults_(role) {
+    const defaults = role === 'ADMIN'
+      ? [true, true, true, true, true, true, true]
+      : role === 'SUB_OWNER'
+        ? [true, true, true, true, true, true, false]
+        : [true, true, false, false, true, true, false];
+    ['u-perm-add', 'u-perm-edit-own', 'u-perm-edit-all', 'u-perm-delete', 'u-perm-export', 'u-perm-alerts', 'u-perm-manage']
+      .forEach((id, index) => { document.getElementById(id).checked = defaults[index]; });
+  }
+
+  function wpResetUserEditor_() {
+    document.getElementById('u-name').disabled = false;
+    document.getElementById('u-pin').disabled = false;
+    document.getElementById('u-role').disabled = false;
+    document.getElementById('u-role').value = 'USER';
+    wpSetPermissionDefaults_('USER');
+    document.getElementById('wp-user-save').textContent = 'Add User';
+  }
+
+  function wpEditUserPermissions_(user) {
+    if (!wpState.user || wpState.user.role !== 'OWNER' || !user || user.role === 'OWNER') return;
+    document.getElementById('u-edit-id').value = user.userId;
+    document.getElementById('u-name').value = user.name || '';
+    document.getElementById('u-name').disabled = true;
+    document.getElementById('u-pin').value = '';
+    document.getElementById('u-pin').disabled = true;
+    document.getElementById('u-role').value = user.role;
+    document.getElementById('u-role').disabled = true;
+    const p = user.permissions || {};
+    document.getElementById('u-perm-add').checked = !!p.addEntry;
+    document.getElementById('u-perm-edit-own').checked = !!p.editOwn;
+    document.getElementById('u-perm-edit-all').checked = !!p.editAll;
+    document.getElementById('u-perm-delete').checked = !!p.deleteEntries;
+    document.getElementById('u-perm-export').checked = !!p.exportShare;
+    document.getElementById('u-perm-alerts').checked = !!p.viewAlerts;
+    document.getElementById('u-perm-manage').checked = !!p.manageUsers;
+    document.getElementById('wp-user-save').textContent = 'Save Permissions';
   }
 
   /* Connected to Custom Change PIN Modal (No browser prompt!) */
@@ -4663,7 +4857,7 @@ table.wp-table tbody tr {
     } catch (e) {}
   }
 
-  /** Builds WASH HOME summary sheet with Finishing, Print Bal, Floor Bal, Internal Ref hyperlinks, Buyer Sub. Total, Grand Total & Red Alerts */
+  /** Builds WASH HOME summary sheet with Finishing, Print Balance, Floor Balance, Internal Ref hyperlinks, Buyer Sub. Total, Grand Total & Red Alerts */
   function wpBuildWashHomeSheet_(wb, rows, used, refSheetMap) {
     const name = wpSafeSheetName('WASH HOME', used);
     const ws = wb.addWorksheet(name, {
@@ -4783,7 +4977,7 @@ table.wp-table tbody tr {
         wpAddToAgg_(subAgg, m);
 
         const vals = [
-          buyerName, r.internalRef || '', r.style || '', r.color || '', r.washLocation || 'IN-HOUSE', m.orderQty, wpNormLine(r.line),
+          buyerName, r.internalRef || '', r.style || '', r.color || '', r.washLocation || 'LKL', m.orderQty, wpNormLine(r.line),
           m.sIn, m.sOut, m.sRej, { formula: `IFERROR(H${rn}-(I${rn}+J${rn}),0)`, result: m.sewBal },
           m.wSend, m.wRcv, { formula: `IFERROR(L${rn}-M${rn},0)`, result: m.wBal },
           m.pSend, m.pRcv, m.pDir, { formula: `IFERROR(O${rn}-(P${rn}+Q${rn}),0)`, result: m.pBal },
@@ -4883,7 +5077,6 @@ table.wp-table tbody tr {
       12: grandAgg.wSend, 13: grandAgg.wRcv, 14: grandAgg.wBal,
       15: grandAgg.pSend, 16: grandAgg.pRcv, 17: grandAgg.pDir, 18: grandAgg.pBal,
       19: grandAgg.finReg, 20: grandAgg.finTot, 21: grandAgg.shortTotal, 22: grandAgg.floorBal,
-      23: grandAgg.sOut - grandAgg.wSend,
       23: grandAgg.sOut - grandAgg.wSend
     };
 
@@ -5076,7 +5269,7 @@ table.wp-table tbody tr {
           m.shortTotal, { formula: `IFERROR(K${rn}-(M${rn}+Q${rn}),0)`, result: m.floorBal },
           { formula: `IFERROR(G${rn}-J${rn},0)`, result: Number(m.sOut) - Number(m.wSend) }, rowLast
         ];
-        const staticMap = { 9: m.sewBal, 12: m.wBal, 16: m.pBal, 19: m.shortTotal, 20: m.floorBal };
+        const staticMap = { 9: m.sewBal, 12: m.wBal, 16: m.pBal, 19: m.shortTotal, 20: m.floorBal, 21: Number(m.sOut) - Number(m.wSend) };
 
         vals.forEach((v, ci) => {
           const colNum = ci + 1;
@@ -5116,7 +5309,9 @@ table.wp-table tbody tr {
           const ltr = ws.getColumn(c).letter;
           const resVal = Number(subRes[c] || 0);
           const isAlert = negCheckCols.includes(c) && resVal < 0;
-          cell.value = { formula: `SUM(${ltr}${groupStart}:${ltr}${groupEnd})`, result: resVal };
+          cell.value = c === 21
+            ? { formula: `IFERROR(G${rn}-J${rn},0)`, result: resVal }
+            : { formula: `SUM(${ltr}${groupStart}:${ltr}${groupEnd})`, result: resVal };
           wpStyleXlCell_(cell, {
             bg: isAlert ? PORTAL_XL.DANGER_BG : PORTAL_XL.SOFT_BG,
             color: isAlert ? PORTAL_XL.DANGER : PORTAL_XL.SOFT_TEXT,
@@ -5153,7 +5348,9 @@ table.wp-table tbody tr {
         const refs = subTotalRows.map(rIdx => `${ltr}${rIdx}`).join(',');
         const resVal = Number(gRes[c] || 0);
         const isAlert = negCheckCols.includes(c) && resVal < 0;
-        cell.value = { formula: `SUM(${refs})`, result: resVal };
+        cell.value = c === 21
+          ? { formula: `IFERROR(G${gtRow}-J${gtRow},0)`, result: resVal }
+          : { formula: `SUM(${refs})`, result: resVal };
         wpStyleXlCell_(cell, {
           bg: isAlert ? PORTAL_XL.DANGER : PORTAL_XL.GRAND_BG,
           color: PORTAL_XL.WHITE, bold: true, size: 10, numFmt: '#,##0', strongBorder: true
@@ -5195,7 +5392,7 @@ table.wp-table tbody tr {
     );
 
     // 29-Column Layout with narrow white separator columns between Send & Receive and between Wash & Print:
-    // Wash Send (A:G) | GAP (H) | Wash Rcv (I:O) | GAP (P) | Print Send (Q:U) | GAP (V) | Print Rcv (W:AC)
+    // Wash Send (A:G) | GAP (H) | Wash Receive (I:O) | GAP (P) | Print Send (Q:U) | GAP (V) | Print Receive (W:AC)
 
     // Row 1: Title Banner (medium blue, matching Row 3 section headers)
     ws.mergeCells('A1:O1');
@@ -5228,7 +5425,7 @@ table.wp-table tbody tr {
     setMeta(25, 26, 29, 'Internal Ref:', { formula: 'K2', result: refName });
     ws.getRow(2).height = 22;
 
-    // Row 3: Section Group Headers (SAME color for Wash Send & Rcv, SAME color for Print Send & Rcv, white gap between!)
+    // Row 3: Section Group Headers (SAME color for Wash Send & Receive, SAME color for Print Send & Receive, white gap between!)
     const mergeHdr = (c1, c2, txt, bg) => {
       ws.mergeCells(3, c1, 3, c2);
       ws.getCell(3, c1).value = txt;
@@ -5283,12 +5480,12 @@ table.wp-table tbody tr {
 
     const widths = [
       22, 10, 11.5, 9, 13, 12, 11, // A..G (Wash Send)
-      2.0,                         // H (White gap between Wash Send & Wash Rcv)
-      11.5, 9, 13, 11, 11.5, 10, 10.5, // I..O (Wash Rcv)
+      2.0,                         // H (White gap between Wash Send & Wash Receive)
+      11.5, 9, 13, 11, 11.5, 10, 10.5, // I..O (Wash Receive)
       2.6,                         // P (White gap between Wash & Print)
       11.5, 9, 13, 12, 11,         // Q..U (Print Send)
-      2.0,                         // V (White gap between Print Send & Print Rcv)
-      11.5, 9, 13, 11, 11.5, 10, 10.5  // W..AC (Print Rcv)
+      2.0,                         // V (White gap between Print Send & Print Receive)
+      11.5, 9, 13, 11, 11.5, 10, 10.5  // W..AC (Print Receive)
     ];
     widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
 
@@ -5334,7 +5531,7 @@ table.wp-table tbody tr {
           heightSamples.push(v);
         });
 
-        // Wash Rcv (I..O)
+        // Wash Receive (I..O)
         const wrVals = [
           hasWR ? (wt.date || '') : '', hasWR ? wLine : '', hasWR ? (wt.washReceiveChallan || '') : '',
           hasWR ? wRcvNum : 0, hasWR ? wPrac : 0,
@@ -5389,7 +5586,7 @@ table.wp-table tbody tr {
           heightSamples.push(v);
         });
 
-        // Print Rcv (W..AC)
+        // Print Receive (W..AC)
         const prVals = [
           hasPR ? (pt.date || '') : '', hasPR ? pLine : '', hasPR ? (pt.printReceiveChallan || '') : '',
           hasPR ? pRcvNum : 0, hasPR ? pPrac : 0,
@@ -5515,6 +5712,7 @@ table.wp-table tbody tr {
    * EXPORT FUNCTIONS (DASHBOARD, BUYER, LINE, SINGLE STYLE, DAILY)
    * ===================================================== */
   async function wpExportAllExcel() {
+    if (!await wpAuthorizePermission_('exportShare')) return;
     // Export strictly according to the active tab's current status / search filters
     const activeTab = wpState.activeTab || 'styles';
     const activeStatus = activeTab === 'buyers'
@@ -5581,17 +5779,17 @@ table.wp-table tbody tr {
       wpBuildWashHomeSheet_(wb, dashRows, used, refSheetMap);
     }
 
-    // 2. BUYER SUMMARY Sheet (Buyer-grouped detailed view with subtotals & Floor Bal)
+    // 2. BUYER SUMMARY Sheet (Buyer-grouped detailed view with subtotals & Floor Balance)
     if (buyerRows.length) {
       wpBuildGroupedDetailSheet_(wb, 'BUYER SUMMARY', `Wash & Print — Buyer Summary (${activeStatus || 'ALL'})`, buyerRows, used, 'buyer');
     }
 
-    // 3. LINE STATUS Sheet (Line-grouped detailed view with subtotals & Floor Bal)
+    // 3. LINE STATUS Sheet (Line-grouped detailed view with subtotals & Floor Balance)
     if (lineRows.length) {
       wpBuildGroupedDetailSheet_(wb, 'LINE STATUS', `Wash & Print — Line Status (${activeStatus || 'ALL'})`, lineRows, used, 'line');
     }
 
-    // 4. Separate Ref Sheets (Wash Send | gap | Wash Rcv | gap | Print Send | gap | Print Rcv)
+    // 4. Separate Ref Sheets (Wash Send | gap | Wash Receive | gap | Print Send | gap | Print Receive)
     sortedRefKeys.forEach(refKey => {
       wpBuildRefSheet_(wb, refKey, refGroups.get(refKey), used);
     });
@@ -5705,6 +5903,7 @@ table.wp-table tbody tr {
   }
 
   async function wpExportSingleExcel() {
+    if (!await wpAuthorizePermission_('exportShare')) return;
     if (!wpState.detailRow) return wpToast('No style selected.');
     if (typeof ExcelJS === 'undefined') return wpToast('ExcelJS library not loaded.');
     const r = wpState.detailRow;
@@ -5718,6 +5917,7 @@ table.wp-table tbody tr {
   }
 
   async function wpExportDailyExcel() {
+    if (!await wpAuthorizePermission_('exportShare')) return;
     if (!wpState.dailyData) return wpToast('No daily data loaded.');
     const txs = wpState.dailyData.transactions || [];
     if (!txs.length) return wpToast('No entries to export for this date.');
@@ -5731,18 +5931,19 @@ table.wp-table tbody tr {
   /* =====================================================
    * DIRECT WHATSAPP TEXT SHARE
    * ===================================================== */
-  function wpShareWhatsAppText(context) {
+  async function wpShareWhatsAppText(context) {
+    if (!await wpAuthorizePermission_('exportShare')) return;
     if (context === 'detail' && wpState.detailRow) {
       const r = wpState.detailRow;
       const m = wpCalcRowMetrics_(r);
       const msg = `*${r.buyer} — ${r.style} (${r.color})*\n` +
         `Ref: ${r.internalRef} | Line: ${wpNormLine(r.line)} | Order: ${wpFmt(m.orderQty)}\n` +
-        `Sewing: In ${wpFmt(m.sIn)} / Out ${wpFmt(m.sOut)} / Rej ${wpFmt(m.sRej)} (Bal: ${wpFmt(m.sewBal)})\n` +
-        `Wash: Send ${wpFmt(m.wSend)} / Rcv ${wpFmt(m.wRcv)} (Bal: ${wpFmt(m.wBal)})\n` +
+        `Sewing: Input ${wpFmt(m.sIn)} / Output ${wpFmt(m.sOut)} / Reject ${wpFmt(m.sRej)} (Balance: ${wpFmt(m.sewBal)})\n` +
+        `Wash: Send ${wpFmt(m.wSend)} / Receive ${wpFmt(m.wRcv)} (Balance: ${wpFmt(m.wBal)})\n` +
         `Print: Send ${wpFmt(m.pSend)} / Receive+Direct ${wpFmt(m.pGot)} (Balance: ${wpFmt(m.pBal)})\n` +
-        `Heat Seal: Send ${wpFmt(r.heatSealSend)} / Rcv ${wpFmt(r.heatSealReceive)}\n` +
-        `Finishing Send: ${wpFmt(m.finTot)}${m.finDir > 0 ? ` (Reg: ${wpFmt(m.finReg)}, Dir: ${wpFmt(m.finDir)})` : ''}\n` +
-        `Short/Excess: ${wpFmtDiff(m.shortTotal)} | Floor Bal: ${wpFmt(m.floorBal)}`;
+        `Heat Seal: Send ${wpFmt(r.heatSealSend)} / Receive ${wpFmt(r.heatSealReceive)}\n` +
+        `Finishing Send: ${wpFmt(m.finTot)}${m.finDir > 0 ? ` (Regular: ${wpFmt(m.finReg)}, Direct: ${wpFmt(m.finDir)})` : ''}\n` +
+        `Short / Excesscess: ${wpFmtDiff(m.shortTotal)} | Floor Balance: ${wpFmt(m.floorBal)}`;
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
       return;
     }
@@ -5752,11 +5953,11 @@ table.wp-table tbody tr {
     rows.forEach(r => wpAddToAgg_(agg, wpCalcRowMetrics_(r)));
     const msg = `*Wash & Print Portal Summary*\n` +
       `Styles: ${agg.count}\n` +
-      `Sewing Bal: ${wpFmt(agg.sewBal)}\n` +
-      `Wash: Send ${wpFmt(agg.wSend)} / Rcv ${wpFmt(agg.wRcv)} (Bal: ${wpFmt(agg.wBal)})\n` +
+      `Sewing Balance: ${wpFmt(agg.sewBal)}\n` +
+      `Wash: Send ${wpFmt(agg.wSend)} / Receive ${wpFmt(agg.wRcv)} (Balance: ${wpFmt(agg.wBal)})\n` +
       `Print: Send ${wpFmt(agg.pSend)} / Receive+Direct ${wpFmt(agg.pGot)} (Balance: ${wpFmt(agg.pBal)})\n` +
       `Finishing Send: ${wpFmt(agg.finTot)}\n` +
-      `Short/Excess: ${wpFmtDiff(agg.shortTotal)} | Floor Bal: ${wpFmt(agg.floorBal)}\n` +
+      `Short / Excesscess: ${wpFmtDiff(agg.shortTotal)} | Floor Balance: ${wpFmt(agg.floorBal)}\n` +
       `Updated: ${wpState.lastUpdatedText || '--'}`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   }
@@ -5764,9 +5965,59 @@ table.wp-table tbody tr {
   /* =====================================================
    * INITIALIZE APP ON LOAD
    * ===================================================== */
+  let wpInstallPromptEvent = null;
+
+  function wpHideInstallBanner_() {
+    const banner = document.getElementById('wp-install-banner');
+    if (banner) banner.style.display = 'none';
+  }
+
+  function wpIsStandaloneMode_() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  }
+
+  function wpShowIosInstallTip_() {
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isSafari = /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
+    if (!isIos || !isSafari || wpIsStandaloneMode_()) return;
+    const banner = document.getElementById('wp-install-banner');
+    const button = document.getElementById('wp-install-button');
+    const tip = document.getElementById('wp-install-tip');
+    if (button) button.style.display = 'none';
+    if (tip) tip.textContent = 'On iOS Safari, tap Share → Add to Home Screen.';
+    if (banner) banner.style.display = 'flex';
+  }
+
+  async function wpInstallApp() {
+    if (!wpInstallPromptEvent) return;
+    wpInstallPromptEvent.prompt();
+    const choice = await wpInstallPromptEvent.userChoice;
+    wpInstallPromptEvent = null;
+    if (choice && choice.outcome === 'accepted') wpHideInstallBanner_();
+  }
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    if (wpIsStandaloneMode_()) return;
+    wpInstallPromptEvent = event;
+    const banner = document.getElementById('wp-install-banner');
+    const button = document.getElementById('wp-install-button');
+    const tip = document.getElementById('wp-install-tip');
+    if (button) button.style.display = '';
+    if (tip) tip.textContent = 'Install for quick, full-screen access.';
+    if (banner) banner.style.display = 'flex';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    wpInstallPromptEvent = null;
+    wpHideInstallBanner_();
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     const verEl = document.getElementById('wp-app-version');
     if (verEl) verEl.textContent = WP_SYSTEM_VERSION;
+    if (wpIsStandaloneMode_()) wpHideInstallBanner_();
+    else wpShowIosInstallTip_();
     if ('serviceWorker' in navigator && typeof google === 'undefined') {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
