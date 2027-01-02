@@ -521,7 +521,7 @@ tr.wp-row-warn { background:#fffbeb !important; box-shadow:inset 4px 0 0 #d97706
  * Phase 4: Balance Red Alerts & Grouped Detailed Views
  * ===================================================== */
 .wp-table-card { -webkit-overflow-scrolling: touch; }
-table.wp-grouped-table { min-width: 1080px; }
+table.wp-grouped-table { min-width: 1180px; }
 
 /* Bold red alert for negative balances (Sewing, Wash, Print, Floor) */
 .wp-bal-alert {
@@ -1309,9 +1309,9 @@ table.wp-table tbody tr {
             <tr>
               <th class="sortable" onclick="wpSort('buyer')">Buyer / Ref / Style / Color</th>
               <th class="sortable" onclick="wpSort('orderQty')">Order Qty / Line</th>
-              <th class="sortable" onclick="wpSort('sewingOutput')">Sewing (In / Out / Rej / Bal)</th>
-              <th class="sortable" onclick="wpSort('washBalance')">Wash (Send / Rcv / Bal / %)</th>
-              <th class="sortable" onclick="wpSort('printSend')">Print (Send / Rcv+Dir / Bal / %)</th>
+              <th class="sortable" onclick="wpSort('sewingOutput')">Sewing (Input / Output / Reject / Balance)</th>
+              <th class="sortable" onclick="wpSort('washBalance')">Wash (Send / Receive / Balance / %)</th>
+              <th class="sortable" onclick="wpSort('printSend')">Print (Send / Receive+Direct / Balance / %)</th>
               <th class="sortable" onclick="wpSort('finishingSend')">Finishing</th>
               <th class="sortable" onclick="wpSort('shortTotal')">Short / Excess</th>
               <th class="sortable" onclick="wpSort('floorBalance')">Floor Balance</th>
@@ -1346,9 +1346,9 @@ table.wp-table tbody tr {
             <tr>
               <th>Line / Ref / Style / Color</th>
               <th>Order Qty</th>
-              <th>Sewing (In / Out / Rej / Bal)</th>
-              <th>Wash (Send / Rcv / Bal / %)</th>
-              <th>Print (Send / Rcv+Dir / Bal / %)</th>
+              <th>Sewing (Input / Output / Reject / Balance)</th>
+              <th>Wash (Send / Receive / Balance / %)</th>
+              <th>Print (Send / Receive+Direct / Balance / %)</th>
               <th>Finishing Send</th>
               <th>Short / Excess</th>
               <th>Floor Balance</th>
@@ -1379,9 +1379,9 @@ table.wp-table tbody tr {
             <tr>
               <th>Buyer / Ref / Style / Color</th>
               <th>Order Qty</th>
-              <th>Sewing (In / Out / Rej / Bal)</th>
-              <th>Wash (Send / Rcv / Bal / %)</th>
-              <th>Print (Send / Rcv+Dir / Bal / %)</th>
+              <th>Sewing (Input / Output / Reject / Balance)</th>
+              <th>Wash (Send / Receive / Balance / %)</th>
+              <th>Print (Send / Receive+Direct / Balance / %)</th>
               <th>Finishing Send</th>
               <th>Short / Excess</th>
               <th>Floor Balance</th>
@@ -1641,7 +1641,7 @@ table.wp-table tbody tr {
           <div class="wp-field"><label>Wash Send Qty</label><input type="number" id="e-wash-send" class="wp-input" placeholder="0" min="0" oninput="wpUpdateLiveBalances()" /></div>
           <div class="wp-field"><label>Wash Send Challan <span class="wp-req" id="req-wash-sch" style="display:none;">*</span></label><input type="text" id="e-wash-sch" class="wp-input wp-upper" placeholder="CHALLAN NO" oninput="wpHandleUpper(this)" /></div>
           <div class="wp-field"><label>Wash Receive Qty</label><input type="number" id="e-wash-rcv" class="wp-input" placeholder="0" min="0" oninput="wpCalcWashShort(); wpUpdateLiveBalances();" /></div>
-          <div class="wp-field"><label>Wash Rcv Challan <span class="wp-req" id="req-wash-rch" style="display:none;">*</span></label><input type="text" id="e-wash-rch" class="wp-input wp-upper" placeholder="CHALLAN NO" oninput="wpHandleUpper(this)" /></div>
+          <div class="wp-field"><label>Wash Receive Challan <span class="wp-req" id="req-wash-rch" style="display:none;">*</span></label><input type="text" id="e-wash-rch" class="wp-input wp-upper" placeholder="CHALLAN NO" oninput="wpHandleUpper(this)" /></div>
           <div class="wp-field"><label>Wash Practical Qty</label><input type="number" id="e-wash-prac" class="wp-input" placeholder="0" min="0" oninput="wpCalcWashShort()" /></div>
           <div class="wp-field"><label>Wash Short / Excess</label><input type="text" id="e-wash-short" class="wp-input" readonly placeholder="0" /></div>
         </div>
@@ -1671,7 +1671,7 @@ table.wp-table tbody tr {
           <div class="wp-field"><label>Print Send Qty</label><input type="number" id="e-print-send" class="wp-input" placeholder="0" min="0" oninput="wpSyncDirectFinishing(); wpUpdateLiveBalances();" /></div>
           <div class="wp-field"><label>Print Send Challan <span class="wp-req" id="req-print-sch" style="display:none;">*</span></label><input type="text" id="e-print-sch" class="wp-input wp-upper" placeholder="CHALLAN NO" oninput="wpHandleUpper(this)" /></div>
           <div class="wp-field"><label>Print Receive Qty</label><input type="number" id="e-print-rcv" class="wp-input" placeholder="0" min="0" oninput="wpCalcPrintShort(); wpUpdateLiveBalances();" /></div>
-          <div class="wp-field"><label>Print Rcv Challan <span class="wp-req" id="req-print-rch" style="display:none;">*</span></label><input type="text" id="e-print-rch" class="wp-input wp-upper" placeholder="CHALLAN NO" oninput="wpHandleUpper(this)" /></div>
+          <div class="wp-field"><label>Print Receive Challan <span class="wp-req" id="req-print-rch" style="display:none;">*</span></label><input type="text" id="e-print-rch" class="wp-input wp-upper" placeholder="CHALLAN NO" oninput="wpHandleUpper(this)" /></div>
           <div class="wp-field"><label>Print Practical Qty</label><input type="number" id="e-print-prac" class="wp-input" placeholder="0" min="0" oninput="wpCalcPrintShort()" /></div>
           <div class="wp-field"><label>Print Short / Excess</label><input type="text" id="e-print-short" class="wp-input" readonly placeholder="0" /></div>
         </div>
@@ -2321,9 +2321,9 @@ table.wp-table tbody tr {
           };
 
       const issues = [];
-      if (m.sewBal < 0) issues.push(`Sew Bal ${wpFmt(m.sewBal)}`);
-      if (m.wBal < 0) issues.push(`Wash Bal ${wpFmt(m.wBal)}`);
-      if (m.pBal < 0) issues.push(`Print Bal ${wpFmt(m.pBal)}`);
+      if (m.sewBal < 0) issues.push(`Sewing Balance ${wpFmt(m.sewBal)}`);
+      if (m.wBal < 0) issues.push(`Wash Balance ${wpFmt(m.wBal)}`);
+      if (m.pBal < 0) issues.push(`Print Balance ${wpFmt(m.pBal)}`);
       if (m.floorBal < 0) issues.push(`Floor Bal ${wpFmt(m.floorBal)}`);
       if (issues.length) negative.push({ row: r, detail: issues.join(' • ') });
 
@@ -2955,7 +2955,7 @@ table.wp-table tbody tr {
     setReq('req-wash-sch', isOn('wash') && wS > 0);
     setReq('req-wash-rch', isOn('wash') && wR > 0);
     const balWash = document.getElementById('bal-wash');
-    if (balWash) balWash.textContent = `Today Wash Balance: ${wpFmt(wS - wR)} (Send ${wpFmt(wS)} - Rcv ${wpFmt(wR)})`;
+    if (balWash) balWash.textContent = `Today Wash Balance: ${wpFmt(wS - wR)} (Send ${wpFmt(wS)} - Receive ${wpFmt(wR)})`;
     const sumWash = document.getElementById('sum-wash');
     if (sumWash) {
       sumWash.classList.toggle('on', isOn('wash'));
@@ -2971,7 +2971,7 @@ table.wp-table tbody tr {
     if (balPrint) {
       balPrint.textContent = pDir
         ? `Today Print Balance: ${wpFmt(pS - pGot)} (Send ${wpFmt(pS)} → Direct Finishing ${wpFmt(pS)})`
-        : `Today Print Balance: ${wpFmt(pS - pGot)} (Send ${wpFmt(pS)} - Rcv ${wpFmt(pGot)})`;
+        : `Today Print Balance: ${wpFmt(pS - pGot)} (Send ${wpFmt(pS)} - Receive ${wpFmt(pGot)})`;
     }
     const sumPrint = document.getElementById('sum-print');
     if (sumPrint) {
@@ -3655,7 +3655,7 @@ table.wp-table tbody tr {
       <div class="wp-kpi ${sBalCls}"><div class="wp-kpi-label">Sewing / Line Bal</div><div class="wp-kpi-val">${wpFmt(agg.sewBal)}</div><div class="wp-sub">In ${wpFmt(agg.sIn)} • Out ${wpFmt(agg.sOut)} • Rej ${wpFmt(agg.sRej)}</div></div>
       <div class="wp-kpi"><div class="wp-kpi-label">Wash Send / Rcv</div><div class="wp-kpi-val">${wpFmt(agg.wSend)} / ${wpFmt(agg.wRcv)}</div></div>
       <div class="wp-kpi ${wBalCls}"><div class="wp-kpi-label">Wash Balance</div><div class="wp-kpi-val">${wpFmt(agg.wBal)}</div></div>
-      <div class="wp-kpi c-teal"><div class="wp-kpi-label">Print Send / Rcv+Dir</div><div class="wp-kpi-val">${wpFmt(agg.pSend)} / ${wpFmt(agg.pGot)}</div></div>
+      <div class="wp-kpi c-teal"><div class="wp-kpi-label">Print Send / Receive+Direct</div><div class="wp-kpi-val">${wpFmt(agg.pSend)} / ${wpFmt(agg.pGot)}</div></div>
       <div class="wp-kpi ${pBalCls}"><div class="wp-kpi-label">Print Balance</div><div class="wp-kpi-val">${wpFmt(agg.pBal)}</div>${agg.pDir > 0 ? `<div class="wp-sub wp-dir-sub">Dir: ${wpFmt(agg.pDir)}</div>` : ''}</div>
       <div class="wp-kpi c-warn"><div class="wp-kpi-label">Finishing Send</div><div class="wp-kpi-val">${wpFmt(agg.finTot)}</div>${agg.finDir > 0 && agg.finReg > 0 ? `<div class="wp-sub">Reg ${wpFmt(agg.finReg)} • Dir ${wpFmt(agg.finDir)}</div>` : ''}</div>
       <div class="wp-kpi ${shCls}"><div class="wp-kpi-label">Short / Excess</div><div class="wp-kpi-val">${wpFmtDiff(agg.shortTotal)}</div></div>
@@ -3853,10 +3853,10 @@ table.wp-table tbody tr {
           </div>
           <div class="wp-card-meta">Ref: <strong>${wpEsc(r.internalRef)}</strong> • Color: <strong>${wpEsc(r.color)}</strong> • Line: <strong>${wpEsc(wpNormLine(r.line))}</strong></div>
           <div class="wp-card-stats">
-            <div class="wp-stat-box"><span class="wp-stat-k">Sew Bal</span><span class="wp-stat-v">${wpFmtBal_(m.sewBal)}</span></div>
+            <div class="wp-stat-box"><span class="wp-stat-k">Sewing Balance</span><span class="wp-stat-v">${wpFmtBal_(m.sewBal)}</span></div>
             <div class="wp-stat-box"><span class="wp-stat-k">Wash S/R</span><span class="wp-stat-v">${wpFmt(m.wSend)}/${wpFmt(m.wRcv)}</span></div>
-            <div class="wp-stat-box"><span class="wp-stat-k">Wash Bal</span><span class="wp-stat-v">${wpFmtBal_(m.wBal)}</span></div>
-            <div class="wp-stat-box"><span class="wp-stat-k">Print Bal</span><span class="wp-stat-v">${wpFmtBal_(m.pBal)}</span></div>
+            <div class="wp-stat-box"><span class="wp-stat-k">Wash Balance</span><span class="wp-stat-v">${wpFmtBal_(m.wBal)}</span></div>
+            <div class="wp-stat-box"><span class="wp-stat-k">Print Balance</span><span class="wp-stat-v">${wpFmtBal_(m.pBal)}</span></div>
             <div class="wp-stat-box"><span class="wp-stat-k">Finishing</span><span class="wp-stat-v">${wpFmt(m.finTot)}</span></div>
             <div class="wp-stat-box"><span class="wp-stat-k">Floor Bal</span><span class="wp-stat-v">${wpFmtBal_(m.floorBal)}</span></div>
           </div>
@@ -4274,7 +4274,7 @@ table.wp-table tbody tr {
       <div class="wp-kpi ${lineBal < 0 ? 'c-danger' : 'c-blue'}"><div class="wp-kpi-label">Sewing / Line Bal</div><div class="wp-kpi-val">${wpFmt(lineBal)}</div><div class="wp-sub">In ${wpFmt(sIn)} • Out ${wpFmt(sOut)} • Rej ${wpFmt(sRej)}</div></div>
       <div class="wp-kpi"><div class="wp-kpi-label">Wash Send / Rcv</div><div class="wp-kpi-val">${wpFmt(wS)} / ${wpFmt(wR)}</div></div>
       <div class="wp-kpi ${washBal < 0 ? 'c-danger' : 'c-warn'}"><div class="wp-kpi-label">Wash Balance</div><div class="wp-kpi-val">${wpFmt(washBal)}</div></div>
-      <div class="wp-kpi c-teal"><div class="wp-kpi-label">Print Send / Rcv+Dir</div><div class="wp-kpi-val">${wpFmt(pS)} / ${wpFmt(printGot)}</div></div>
+      <div class="wp-kpi c-teal"><div class="wp-kpi-label">Print Send / Receive+Direct</div><div class="wp-kpi-val">${wpFmt(pS)} / ${wpFmt(printGot)}</div></div>
       <div class="wp-kpi ${printBal < 0 ? 'c-danger' : 'c-teal'}"><div class="wp-kpi-label">Print Balance</div><div class="wp-kpi-val">${wpFmt(printBal)}</div>${pDir > 0 ? `<div class="wp-sub wp-dir-sub">Dir: ${wpFmt(pDir)}</div>` : ''}</div>
       <div class="wp-kpi c-warn"><div class="wp-kpi-label">Finishing / HS</div><div class="wp-kpi-val">${wpFmt(fS)}</div><div class="wp-sub">${fDir > 0 ? `Reg ${wpFmt(fReg)} • Dir ${wpFmt(fDir)}` : `HS ${wpFmt(hS)}/${wpFmt(hR)}`}</div></div>
       <div class="wp-kpi ${totSh < 0 ? 'c-danger' : ''}"><div class="wp-kpi-label">Short / Excess</div><div class="wp-kpi-val">${wpFmtDiff(totSh)}</div></div>
@@ -4293,8 +4293,8 @@ table.wp-table tbody tr {
           <tr>
             <th>Date</th><th>Line</th>
             <th>Sew I/O/R</th>
-            <th>Wash Loc</th><th>Wash Send (Ch)</th><th>Wash Rcv (Ch)</th><th>W.Sh/Ex</th>
-            <th>Print Loc</th><th>Print Send (Ch)</th><th>Print Rcv (Ch)</th><th>P.Sh/Ex</th>
+            <th>Wash Location</th><th>Wash Send (Challan)</th><th>Wash Receive (Challan)</th><th>Wash Short/Excess</th>
+            <th>Print Location</th><th>Print Send (Challan)</th><th>Print Receive (Challan)</th><th>Print Short/Excess</th>
             <th>HS S/R</th><th>Fin Send (Ch)</th><th>Remarks</th>
             ${logged ? '<th>By</th><th>Act</th>' : ''}
           </tr>
@@ -4417,7 +4417,7 @@ table.wp-table tbody tr {
       `Entries: ${r.entriesCount}\n` +
       `Sewing: In ${wpFmt(r.sewingInput)} / Out ${wpFmt(r.sewingOutput)} / Rej ${wpFmt(r.sewingReject)}\n` +
       `Wash: Send ${wpFmt(r.washSend)} / Rcv ${wpFmt(r.washReceive)}\n` +
-      `Print: Send ${wpFmt(r.printSend)} / Rcv+Dir ${wpFmt(r.printReceive + r.printDirect)}\n` +
+      `Print: Send ${wpFmt(r.printSend)} / Receive+Direct ${wpFmt(r.printReceive + r.printDirect)}\n` +
       `Heat Seal: Send ${wpFmt(r.heatSealSend)} / Rcv ${wpFmt(r.heatSealReceive)}\n` +
       `Finishing Send: ${wpFmt(r.finishingSend)}\n` +
       `Short/Excess: ${wpFmtDiff(r.shortTotal)}`;
@@ -4597,6 +4597,25 @@ table.wp-table tbody tr {
     return Math.max(baseH || 20, maxLines * (lineH || 13.5) + 6);
   }
 
+  function wpAutoFitColumns_(ws) {
+    if (!ws) return;
+    ws.eachRow({ includeEmpty: false }, row => {
+      row.eachCell({ includeEmpty: false }, cell => {
+        if (cell.isMerged) return;
+        let text = '';
+        if (typeof cell.value === 'string') text = cell.value;
+        else if (cell.value && typeof cell.value === 'object') {
+          text = String(cell.value.result ?? cell.value.text ?? '');
+        } else if (cell.value !== null && cell.value !== undefined) {
+          text = String(cell.value);
+        }
+        const longest = text.split('\n').reduce((m, p) => Math.max(m, p.length), 0);
+        const current = ws.getColumn(cell.col).width || 10;
+        ws.getColumn(cell.col).width = Math.min(42, Math.max(current, longest + 2.5));
+      });
+    });
+  }
+
   function wpStyleXlCell_(cell, opts) {
     const o = opts || {};
     cell.font = {
@@ -4651,11 +4670,11 @@ table.wp-table tbody tr {
       views: [{ state: 'frozen', ySplit: 4 }]
     });
 
-    const LAST_COL = 23; // W
-    const LAST_LTR = 'W';
+    const LAST_COL = 24; // X
+    const LAST_LTR = 'X';
 
     // Row 1: Title Banner
-    ws.mergeCells('A1:W1');
+    ws.mergeCells('A1:X1');
     ws.getCell('A1').value = 'Wash & Print — WASH HOME';
     for (let c = 1; c <= LAST_COL; c++) {
       wpStyleXlCell_(ws.getCell(1, c), { bg: PORTAL_XL.HEADER_MAIN, color: PORTAL_XL.WHITE, bold: true, size: 13.5, align: 'center', strongBorder: true });
@@ -4704,9 +4723,9 @@ table.wp-table tbody tr {
       wpStyleXlCell_(ws.getCell(3, c), { bg: PORTAL_XL.HEADER_MAIN, color: PORTAL_XL.WHITE, bold: true, size: 10 });
     }
 
-    ws.mergeCells('U3:W3');
+    ws.mergeCells('U3:X3');
     ws.getCell('U3').value = 'Summary';
-    for (let c = 21; c <= 23; c++) {
+    for (let c = 21; c <= 24; c++) {
       wpStyleXlCell_(ws.getCell(3, c), { bg: PORTAL_XL.HEADER_MAIN, color: PORTAL_XL.WHITE, bold: true, size: 10 });
     }
     ws.getRow(3).height = 24;
@@ -4716,9 +4735,9 @@ table.wp-table tbody tr {
       'Buyer', 'Internal Ref.', 'Style', 'Color', 'Wash Location', 'Order Qty', 'Line',
       'Input', 'Output', 'Reject', 'Sewing Balance',
       'Wash Send', 'Wash Receive', 'Wash Balance',
-      'Print Send', 'Print Receive', 'Direct Fin.', 'Print Balance',
-      'Reg. Fin. Send', 'Total Fin. Send',
-      'Short / Excess', 'Floor Balance', 'Status'
+      'Print Send', 'Print Receive', 'Direct Finishing', 'Print Balance',
+      'Regular Finishing Send', 'Finishing Total',
+      'Short / Excess', 'Floor Balance', 'Pending to Wash', 'Status'
     ];
     headers.forEach((h, i) => {
       const cell = ws.getCell(4, i + 1);
@@ -4741,9 +4760,9 @@ table.wp-table tbody tr {
       buyerGroups.get(bKey).push(r);
     });
 
-    const washHomeWidths = [14, 15, 22, 24, 13, 11, 11, 9.5, 9.5, 9.5, 12.5, 11, 11.5, 11.5, 11, 11.5, 10.5, 11.5, 11.5, 11.5, 12, 12.5, 11.5];
-    const sumCols = [6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
-    const negCheckCols = [11, 14, 18, 21, 22]; // Sew Bal, Wash Bal, Print Bal, Short/Excess, Floor Bal
+    const washHomeWidths = [14, 15, 22, 24, 13, 11, 11, 12.5, 12.5, 12.5, 13, 11, 13, 13, 11, 13, 13, 12, 13, 13, 12, 12.5, 14, 11.5];
+    const sumCols = [6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+    const negCheckCols = [11, 14, 18, 21, 22, 23];
     let rn = 5;
     const subTotalRows = [];
 
@@ -4765,11 +4784,12 @@ table.wp-table tbody tr {
 
         const vals = [
           buyerName, r.internalRef || '', r.style || '', r.color || '', r.washLocation || 'IN-HOUSE', m.orderQty, wpNormLine(r.line),
-          m.sIn, m.sOut, m.sRej, { formula: `H${rn}-(I${rn}+J${rn})`, result: m.sewBal },
-          m.wSend, m.wRcv, { formula: `L${rn}-M${rn}`, result: m.wBal },
-          m.pSend, m.pRcv, m.pDir, { formula: `O${rn}-(P${rn}+Q${rn})`, result: m.pBal },
+          m.sIn, m.sOut, m.sRej, { formula: `IFERROR(H${rn}-(I${rn}+J${rn}),0)`, result: m.sewBal },
+          m.wSend, m.wRcv, { formula: `IFERROR(L${rn}-M${rn},0)`, result: m.wBal },
+          m.pSend, m.pRcv, m.pDir, { formula: `IFERROR(O${rn}-(P${rn}+Q${rn}),0)`, result: m.pBal },
           m.finReg, { formula: `S${rn}+Q${rn}`, result: m.finTot },
-          m.shortTotal, { formula: `M${rn}-(O${rn}+S${rn})`, result: m.floorBal }, r.status || ''
+          m.shortTotal, { formula: `IFERROR(M${rn}-(O${rn}+S${rn}),0)`, result: m.floorBal },
+          { formula: `IFERROR(I${rn}-L${rn},0)`, result: Number(m.sOut) - Number(m.wSend) }, r.status || ''
         ];
         const staticVals = [
           null, null, null, null, null, m.orderQty, null,
@@ -4777,7 +4797,7 @@ table.wp-table tbody tr {
           m.wSend, m.wRcv, m.wBal,
           m.pSend, m.pRcv, m.pDir, m.pBal,
           m.finReg, m.finTot,
-          m.shortTotal, m.floorBal, null
+          m.shortTotal, m.floorBal, Number(m.sOut) - Number(m.wSend), null
         ];
 
         vals.forEach((v, ci) => {
@@ -4827,7 +4847,8 @@ table.wp-table tbody tr {
         6: subAgg.orderQty, 8: subAgg.sIn, 9: subAgg.sOut, 10: subAgg.sRej, 11: subAgg.sewBal,
         12: subAgg.wSend, 13: subAgg.wRcv, 14: subAgg.wBal,
         15: subAgg.pSend, 16: subAgg.pRcv, 17: subAgg.pDir, 18: subAgg.pBal,
-        19: subAgg.finReg, 20: subAgg.finTot, 21: subAgg.shortTotal, 22: subAgg.floorBal
+        19: subAgg.finReg, 20: subAgg.finTot, 21: subAgg.shortTotal, 22: subAgg.floorBal,
+        23: subAgg.sOut - subAgg.wSend
       };
       for (let c = 6; c <= LAST_COL; c++) {
         const cell = ws.getCell(rn, c);
@@ -4835,14 +4856,16 @@ table.wp-table tbody tr {
           const colLtr = ws.getColumn(c).letter;
           const resVal = Number(subResultMap[c] || 0);
           const isAlert = negCheckCols.includes(c) && resVal < 0;
-          cell.value = { formula: `SUM(${colLtr}${groupStart}:${colLtr}${groupEnd})`, result: resVal };
+          cell.value = c === 23
+            ? { formula: `IFERROR(I${rn}-L${rn},0)`, result: resVal }
+            : { formula: `SUM(${colLtr}${groupStart}:${colLtr}${groupEnd})`, result: resVal };
           wpStyleXlCell_(cell, {
             bg: isAlert ? PORTAL_XL.DANGER_BG : PORTAL_XL.SOFT_BG,
             color: isAlert ? PORTAL_XL.DANGER : PORTAL_XL.SOFT_TEXT,
             bold: true, size: 9.5, numFmt: '#,##0', strongBorder: true
           });
         } else {
-          cell.value = c === 7 ? `${subAgg.count} Style(s)` : '';
+          cell.value = c === 7 ? `${subAgg.count} Style(s)` : (c === 24 ? '' : '');
           wpStyleXlCell_(cell, { bg: PORTAL_XL.SOFT_BG, color: PORTAL_XL.SOFT_TEXT, bold: true, size: 9, strongBorder: true });
         }
       }
@@ -4859,7 +4882,9 @@ table.wp-table tbody tr {
       6: grandAgg.orderQty, 8: grandAgg.sIn, 9: grandAgg.sOut, 10: grandAgg.sRej, 11: grandAgg.sewBal,
       12: grandAgg.wSend, 13: grandAgg.wRcv, 14: grandAgg.wBal,
       15: grandAgg.pSend, 16: grandAgg.pRcv, 17: grandAgg.pDir, 18: grandAgg.pBal,
-      19: grandAgg.finReg, 20: grandAgg.finTot, 21: grandAgg.shortTotal, 22: grandAgg.floorBal
+      19: grandAgg.finReg, 20: grandAgg.finTot, 21: grandAgg.shortTotal, 22: grandAgg.floorBal,
+      23: grandAgg.sOut - grandAgg.wSend,
+      23: grandAgg.sOut - grandAgg.wSend
     };
 
     ws.mergeCells(gtRow, 1, gtRow, 5);
@@ -4874,7 +4899,9 @@ table.wp-table tbody tr {
         const refs = subTotalRows.map(rIdx => `${colLtr}${rIdx}`).join(',');
         const resVal = Number(grandResultMap[c] || 0);
         const isAlert = negCheckCols.includes(c) && resVal < 0;
-        cell.value = { formula: `SUM(${refs})`, result: resVal };
+        cell.value = c === 23
+          ? { formula: `IFERROR(I${gtRow}-L${gtRow},0)`, result: resVal }
+          : { formula: `SUM(${refs})`, result: resVal };
         wpStyleXlCell_(cell, {
           bg: isAlert ? PORTAL_XL.DANGER : PORTAL_XL.GRAND_BG,
           color: PORTAL_XL.WHITE, bold: true, size: 10, numFmt: '#,##0', strongBorder: true
@@ -4901,14 +4928,15 @@ table.wp-table tbody tr {
     });
 
     if (gtRow > 5) {
-      ['K', 'N', 'R', 'U', 'V'].forEach(colLtr => {
+      ['K', 'N', 'R', 'U', 'V', 'W'].forEach(colLtr => {
         wpAddNegConditionalFmt_(ws, `${colLtr}5:${colLtr}${gtRow - 1}`);
       });
     }
 
     ws.autoFilter = { from: 'A4', to: `${LAST_LTR}${Math.max(4, gtRow - 1)}` };
-    const widths = [14, 15, 22, 24, 13, 11, 11, 9.5, 9.5, 9.5, 12.5, 11, 11.5, 11.5, 11, 11.5, 10.5, 11.5, 11.5, 11.5, 12, 12.5, 11.5];
+    const widths = [14, 15, 22, 24, 13, 11, 11, 12.5, 12.5, 12.5, 13, 11, 13, 13, 11, 13, 13, 12, 13, 13, 12, 12.5, 14, 11.5];
     widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    wpAutoFitColumns_(ws);
     wpApplyXlPageSetup_(ws, '1:4');
   }
 
@@ -4920,7 +4948,7 @@ table.wp-table tbody tr {
       views: [{ state: 'frozen', ySplit: 4 }]
     });
 
-    const LAST_COL = 21; // U
+    const LAST_COL = 22; // V
 
     // Row 1: Title Banner
     ws.mergeCells(1, 1, 1, LAST_COL);
@@ -4932,7 +4960,7 @@ table.wp-table tbody tr {
 
     // Row 2: Subtitle
     ws.mergeCells(2, 1, 2, LAST_COL);
-    ws.getCell(2, 1).value = `Generated: ${wpGetBSTNow()} • Print Bal = Print Send - (Print Rcv + Direct Fin.) • Floor Bal = Wash Rcv - (Print Send + Reg. Fin.) • Negative Balances Highlighted in Red`;
+    ws.getCell(2, 1).value = `Generated: ${wpGetBSTNow()} • Print Balance = Print Send - (Print Receive + Direct Finishing) • Floor Balance = Wash Receive - (Print Send + Regular Finishing) • Negative Balances Highlighted in Red`;
     for (let c = 1; c <= LAST_COL; c++) {
       wpStyleXlCell_(ws.getCell(2, c), { bg: PORTAL_XL.META_BG, color: PORTAL_XL.HEADER_DARK, bold: true, size: 9, align: 'center' });
     }
@@ -4951,17 +4979,17 @@ table.wp-table tbody tr {
     mergeHdr(10, 12, 'Wash', PORTAL_XL.ACCENT);
     mergeHdr(13, 16, 'Print', PORTAL_XL.ACCENT_INDIGO);
     mergeHdr(17, 18, 'Finishing Send', PORTAL_XL.HEADER_MAIN);
-    mergeHdr(19, 21, 'Balance & Info', PORTAL_XL.HEADER_MAIN);
+    mergeHdr(19, 22, 'Balance & Information', PORTAL_XL.HEADER_MAIN);
     ws.getRow(3).height = 22;
 
     // Row 4: Column Headers
     const headers = [
       isLineMode ? 'Buyer' : 'Line', 'Internal Ref.', 'Style', 'Color', 'Order Qty',
-      'Sew In', 'Sew Out', 'Sew Rej', 'Sew Bal',
-      'Wash Send', 'Wash Rcv', 'Wash Bal',
-      'Print Send', 'Print Rcv', 'Direct Fin.', 'Print Bal',
-      'Reg. Fin.', 'Total Fin.',
-      'Short / Excess', 'Floor Balance', isLineMode ? 'Last Updated' : 'Status'
+      'Sewing Input', 'Sewing Output', 'Sewing Reject', 'Sewing Balance',
+      'Wash Send', 'Wash Receive', 'Wash Balance',
+      'Print Send', 'Print Receive', 'Direct Finishing', 'Print Balance',
+      'Regular Finishing', 'Finishing Total',
+      'Short / Excess', 'Floor Balance', 'Pending to Wash', isLineMode ? 'Last Updated' : 'Status'
     ];
     headers.forEach((h, i) => {
       const cell = ws.getCell(4, i + 1);
@@ -4989,8 +5017,8 @@ table.wp-table tbody tr {
       return a.localeCompare(b);
     });
 
-    const sumCols = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-    const negCheckCols = [9, 12, 16, 19, 20];
+    const sumCols = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
+    const negCheckCols = [9, 12, 16, 19, 20, 21];
     const subTotalRows = [];
     const grandAgg = wpCreateAgg_();
     let rn = 5;
@@ -5041,11 +5069,12 @@ table.wp-table tbody tr {
         const vals = [
           isLineMode ? wpNormBuyerLabel(r.buyer) : wpNormLine(r.line),
           r.internalRef || '', r.style || '', r.color || '', m.orderQty,
-          m.sIn, m.sOut, m.sRej, { formula: `F${rn}-(G${rn}+H${rn})`, result: m.sewBal },
-          m.wSend, m.wRcv, { formula: `J${rn}-K${rn}`, result: m.wBal },
-          m.pSend, m.pRcv, m.pDir, { formula: `M${rn}-(N${rn}+O${rn})`, result: m.pBal },
+          m.sIn, m.sOut, m.sRej, { formula: `IFERROR(F${rn}-(G${rn}+H${rn}),0)`, result: m.sewBal },
+          m.wSend, m.wRcv, { formula: `IFERROR(J${rn}-K${rn},0)`, result: m.wBal },
+          m.pSend, m.pRcv, m.pDir, { formula: `IFERROR(M${rn}-(N${rn}+O${rn}),0)`, result: m.pBal },
           m.finReg, { formula: `Q${rn}+O${rn}`, result: m.finTot },
-          m.shortTotal, { formula: `K${rn}-(M${rn}+Q${rn})`, result: m.floorBal }, rowLast
+          m.shortTotal, { formula: `IFERROR(K${rn}-(M${rn}+Q${rn}),0)`, result: m.floorBal },
+          { formula: `IFERROR(G${rn}-J${rn},0)`, result: Number(m.sOut) - Number(m.wSend) }, rowLast
         ];
         const staticMap = { 9: m.sewBal, 12: m.wBal, 16: m.pBal, 19: m.shortTotal, 20: m.floorBal };
 
@@ -5078,7 +5107,8 @@ table.wp-table tbody tr {
         5: subAgg.orderQty, 6: subAgg.sIn, 7: subAgg.sOut, 8: subAgg.sRej, 9: subAgg.sewBal,
         10: subAgg.wSend, 11: subAgg.wRcv, 12: subAgg.wBal,
         13: subAgg.pSend, 14: subAgg.pRcv, 15: subAgg.pDir, 16: subAgg.pBal,
-        17: subAgg.finReg, 18: subAgg.finTot, 19: subAgg.shortTotal, 20: subAgg.floorBal
+        17: subAgg.finReg, 18: subAgg.finTot, 19: subAgg.shortTotal, 20: subAgg.floorBal,
+        21: subAgg.sOut - subAgg.wSend
       };
       for (let c = 5; c <= LAST_COL; c++) {
         const cell = ws.getCell(rn, c);
@@ -5113,7 +5143,8 @@ table.wp-table tbody tr {
       5: grandAgg.orderQty, 6: grandAgg.sIn, 7: grandAgg.sOut, 8: grandAgg.sRej, 9: grandAgg.sewBal,
       10: grandAgg.wSend, 11: grandAgg.wRcv, 12: grandAgg.wBal,
       13: grandAgg.pSend, 14: grandAgg.pRcv, 15: grandAgg.pDir, 16: grandAgg.pBal,
-      17: grandAgg.finReg, 18: grandAgg.finTot, 19: grandAgg.shortTotal, 20: grandAgg.floorBal
+      17: grandAgg.finReg, 18: grandAgg.finTot, 19: grandAgg.shortTotal, 20: grandAgg.floorBal,
+      21: grandAgg.sOut - grandAgg.wSend
     };
     for (let c = 5; c <= LAST_COL; c++) {
       const cell = ws.getCell(gtRow, c);
@@ -5135,13 +5166,14 @@ table.wp-table tbody tr {
     ws.getRow(gtRow).height = 24;
 
     if (gtRow > 5) {
-      ['I', 'L', 'P', 'S', 'T'].forEach(colLtr => {
+      ['I', 'L', 'P', 'S', 'T', 'U'].forEach(colLtr => {
         wpAddNegConditionalFmt_(ws, `${colLtr}5:${colLtr}${gtRow - 1}`);
       });
     }
 
-    const gWidths = [15, 15, 20, 24, 11, 9.5, 9.5, 9.5, 11, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5, 11.5, 12, 13.5];
+    const gWidths = [15, 15, 20, 24, 11, 12.5, 12.5, 12.5, 13, 10.5, 13, 13, 10.5, 13, 12.5, 12, 13, 13, 11.5, 12, 14, 13.5];
     gWidths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    wpAutoFitColumns_(ws);
     wpApplyXlPageSetup_(ws, '1:4');
   }
 
@@ -5217,7 +5249,7 @@ table.wp-table tbody tr {
     ws.getRow(3).height = 22;
 
     // Row 4: Column Headers (clean white gap at H, P, V)
-    const washSendHeaders = ['Color', 'Order Qty', 'Date', 'Line No', 'Challan No', 'Wash Loc', 'Challan QTY'];
+    const washSendHeaders = ['Color', 'Order Quantity', 'Date', 'Line Number', 'Challan Number', 'Wash Location', 'Challan Quantity'];
     washSendHeaders.forEach((h, i) => {
       const c = ws.getCell(4, i + 1);
       c.value = h;
@@ -5225,7 +5257,7 @@ table.wp-table tbody tr {
     });
     wpStyleXlCell_(ws.getCell(4, 8), { bg: PORTAL_XL.WHITE, border: false });
 
-    const washRcvHeaders = ['Date', 'Line No', 'Challan No', 'Challan QTY', 'Practical QTY', 'Short QTY', 'Balance'];
+    const washRcvHeaders = ['Date', 'Line Number', 'Challan Number', 'Challan Quantity', 'Practical Quantity', 'Short Quantity', 'Balance'];
     washRcvHeaders.forEach((h, i) => {
       const c = ws.getCell(4, 9 + i);
       c.value = h;
@@ -5233,7 +5265,7 @@ table.wp-table tbody tr {
     });
     wpStyleXlCell_(ws.getCell(4, 16), { bg: PORTAL_XL.WHITE, border: false });
 
-    const printSendHeaders = ['Date', 'Line No', 'Challan No', 'Print Loc', 'Challan QTY'];
+    const printSendHeaders = ['Date', 'Line Number', 'Challan Number', 'Print Location', 'Challan Quantity'];
     printSendHeaders.forEach((h, i) => {
       const c = ws.getCell(4, 17 + i);
       c.value = h;
@@ -5241,7 +5273,7 @@ table.wp-table tbody tr {
     });
     wpStyleXlCell_(ws.getCell(4, 22), { bg: PORTAL_XL.WHITE, border: false });
 
-    const printRcvHeaders = ['Date', 'Line No', 'Challan No', 'Challan QTY', 'Practical QTY', 'Short QTY', 'Balance'];
+    const printRcvHeaders = ['Date', 'Line Number', 'Challan Number', 'Challan Quantity', 'Practical Quantity', 'Short Quantity', 'Balance'];
     printRcvHeaders.forEach((h, i) => {
       const c = ws.getCell(4, 23 + i);
       c.value = h;
@@ -5465,6 +5497,7 @@ table.wp-table tbody tr {
       wpAddNegConditionalFmt_(ws, `AB${startR}:AC${pTotR}`);
     }
 
+    wpAutoFitColumns_(ws);
     wpApplyXlPageSetup_(ws, '1:4');
     return name;
   }
@@ -5610,7 +5643,7 @@ table.wp-table tbody tr {
     ws.getRow(2).height = 22;
 
     // Row 3-4 KPI Summary Block
-    const kpiHeaders = ['Sewing Bal (In/Out/Rej)', 'Wash Send / Rcv', 'Wash Balance', 'Print Send / Rcv+Dir', 'Print Balance', 'Finishing (Reg/Dir)', 'Short / Excess', 'Floor Balance'];
+    const kpiHeaders = ['Sewing Balance (Input/Output/Reject)', 'Wash Send / Receive', 'Wash Balance', 'Print Send / Receive+Direct', 'Print Balance', 'Finishing (Regular/Direct)', 'Short / Excess', 'Floor Balance'];
     const kpiVals = [
       `${wpFmt(sewBal)} (${wpFmt(sIn)}/${wpFmt(sOut)}/${wpFmt(sRej)})`,
       `${wpFmt(wS)} / ${wpFmt(wR)}`, washBal,
@@ -5636,7 +5669,7 @@ table.wp-table tbody tr {
 
     // Spacer + Clean Transaction Table (NO user names!)
     ws.getRow(5).height = 10;
-    const tHeaders = ['Date', 'Line', 'Sew In/Out/Rej', 'Wash S/R (Ch)', 'Print S/R (Ch)', 'HS S/R', 'Fin Send (Ch)', 'Remarks'];
+    const tHeaders = ['Date', 'Line', 'Sewing Input/Output/Reject', 'Wash Send/Receive (Challan)', 'Print Send/Receive (Challan)', 'Heat Seal Send/Receive', 'Finishing Send (Challan)', 'Remarks'];
     tHeaders.forEach((h, i) => {
       const c = ws.getCell(6, i + 1);
       c.value = h;
@@ -5706,7 +5739,7 @@ table.wp-table tbody tr {
         `Ref: ${r.internalRef} | Line: ${wpNormLine(r.line)} | Order: ${wpFmt(m.orderQty)}\n` +
         `Sewing: In ${wpFmt(m.sIn)} / Out ${wpFmt(m.sOut)} / Rej ${wpFmt(m.sRej)} (Bal: ${wpFmt(m.sewBal)})\n` +
         `Wash: Send ${wpFmt(m.wSend)} / Rcv ${wpFmt(m.wRcv)} (Bal: ${wpFmt(m.wBal)})\n` +
-        `Print: Send ${wpFmt(m.pSend)} / Rcv+Dir ${wpFmt(m.pGot)} (Bal: ${wpFmt(m.pBal)})\n` +
+        `Print: Send ${wpFmt(m.pSend)} / Receive+Direct ${wpFmt(m.pGot)} (Balance: ${wpFmt(m.pBal)})\n` +
         `Heat Seal: Send ${wpFmt(r.heatSealSend)} / Rcv ${wpFmt(r.heatSealReceive)}\n` +
         `Finishing Send: ${wpFmt(m.finTot)}${m.finDir > 0 ? ` (Reg: ${wpFmt(m.finReg)}, Dir: ${wpFmt(m.finDir)})` : ''}\n` +
         `Short/Excess: ${wpFmtDiff(m.shortTotal)} | Floor Bal: ${wpFmt(m.floorBal)}`;
@@ -5721,7 +5754,7 @@ table.wp-table tbody tr {
       `Styles: ${agg.count}\n` +
       `Sewing Bal: ${wpFmt(agg.sewBal)}\n` +
       `Wash: Send ${wpFmt(agg.wSend)} / Rcv ${wpFmt(agg.wRcv)} (Bal: ${wpFmt(agg.wBal)})\n` +
-      `Print: Send ${wpFmt(agg.pSend)} / Rcv+Dir ${wpFmt(agg.pGot)} (Bal: ${wpFmt(agg.pBal)})\n` +
+      `Print: Send ${wpFmt(agg.pSend)} / Receive+Direct ${wpFmt(agg.pGot)} (Balance: ${wpFmt(agg.pBal)})\n` +
       `Finishing Send: ${wpFmt(agg.finTot)}\n` +
       `Short/Excess: ${wpFmtDiff(agg.shortTotal)} | Floor Bal: ${wpFmt(agg.floorBal)}\n` +
       `Updated: ${wpState.lastUpdatedText || '--'}`;

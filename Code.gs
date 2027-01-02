@@ -44,7 +44,7 @@ const CONFIG = {
     ],
     SUMMARY: [
       'Buyer', 'Internal Ref', 'Style', 'Color', 'Order Qty', 'Line',
-      'Sewing Input', 'Sewing Output', 'Sewing Reject', 'Line Balance',
+      'Sewing Input', 'Sewing Output', 'Sewing Reject', 'Sewing Balance',
       'Wash Send', 'Wash Receive', 'Wash Balance', 'Wash Short/Excess',
       'Print Send', 'Print Receive', 'Print Direct', 'Print Short/Excess',
       'Heat Seal Send', 'Heat Seal Receive',
